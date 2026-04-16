@@ -8,7 +8,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.events.GameTick;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
@@ -19,6 +21,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
 @PluginDescriptor(name = "Demonic Bingo")
 public class DemonicBingoPlugin extends Plugin {
     @Inject private Client client;
+    @Inject private ClientThread clientThread;
     @Inject private DemonicBingoConfig config;
     @Inject private OverlayManager overlayManager;
     @Inject private DemonicBingoOverlay overlay;
@@ -29,16 +32,19 @@ public class DemonicBingoPlugin extends Plugin {
     private final TaskVarbits varbits = new TaskVarbits();
     private volatile BingoState latestState;
     private Future<?> pollHandle;
+    private Future<?> heartbeatHandle;
 
     @Override protected void startUp() {
         overlayManager.add(overlay);
         overlayManager.add(flashOverlay);
         pollHandle = executor.scheduleAtFixedRate(this::poll, 0, 1500, TimeUnit.MILLISECONDS);
+        heartbeatHandle = executor.scheduleAtFixedRate(this::heartbeat, 5, 30, TimeUnit.SECONDS);
         log.info("Demonic Bingo started (profile={}, url={})", config.profileId(), config.serverUrl());
     }
 
     @Override protected void shutDown() {
         if (pollHandle != null) pollHandle.cancel(true);
+        if (heartbeatHandle != null) heartbeatHandle.cancel(true);
         overlayManager.remove(overlay);
         overlayManager.remove(flashOverlay);
         latestState = null;
@@ -57,6 +63,27 @@ public class DemonicBingoPlugin extends Plugin {
         } catch (Exception e) {
             log.warn("poll unexpected", e);
         }
+    }
+
+    private void heartbeat() {
+        clientThread.invoke(() -> {
+            try {
+                if (client.getGameState() != GameState.LOGGED_IN) return;
+                int total = client.getTotalLevel();
+                Integer combat = null;
+                String rsn = null;
+                if (client.getLocalPlayer() != null) {
+                    combat = client.getLocalPlayer().getCombatLevel();
+                    rsn = client.getLocalPlayer().getName();
+                }
+                final Integer totalF = total > 0 ? total : null;
+                final Integer combatF = combat;
+                final String rsnF = rsn;
+                executor.execute(() -> api.reportHeartbeat(totalF, combatF, rsnF));
+            } catch (Exception e) {
+                log.debug("heartbeat capture failed", e);
+            }
+        });
     }
 
     @Subscribe

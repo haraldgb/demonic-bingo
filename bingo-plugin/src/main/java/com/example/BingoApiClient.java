@@ -39,10 +39,34 @@ import java.io.IOException;
         }
     }
 
+    public void reportHeartbeat(Integer totalLevel, Integer combatLevel, String rsn) {
+        Heartbeat payload = new Heartbeat(config.profileId(), totalLevel, combatLevel, rsn);
+        String body = gson.toJson(payload);
+        Request req = new Request.Builder()
+            .url(config.serverUrl() + "/api/profiles/heartbeat")
+            .post(RequestBody.create(JSON, body))
+            .build();
+        try (Response r = http.newCall(req).execute()) {
+            if (!r.isSuccessful()) log.debug("heartbeat → HTTP {}", r.code());
+        } catch (IOException e) {
+            log.debug("heartbeat failed", e);
+        }
+    }
+
     private static final class ProgressBody {
         final String profileId; final int taskId; final boolean completed; final String source;
         ProgressBody(String p, int t, boolean c, String s) {
             this.profileId = p; this.taskId = t; this.completed = c; this.source = s;
+        }
+    }
+
+    private static final class Heartbeat {
+        final String profileId;
+        final Integer totalLevel;
+        final Integer combatLevel;
+        final String rsn;
+        Heartbeat(String pid, Integer tl, Integer cb, String rsn) {
+            this.profileId = pid; this.totalLevel = tl; this.combatLevel = cb; this.rsn = rsn;
         }
     }
 }
