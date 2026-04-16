@@ -13,7 +13,7 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase();
     const matcher = (name: string) => qq === '' || name.toLowerCase().includes(qq);
-    return state.tasks.filter(t => matcher(t.name)).slice(0, 40);
+    return state.tasks.filter(t => t.enabledArea && matcher(t.name));
   }, [q, state.tasks]);
 
   const poolStateFor = (taskId: number) => {
@@ -26,11 +26,22 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70">
-      <div className="max-h-[90vh] w-[900px] overflow-auto rounded-xl bg-neutral-900 p-6 ring-1 ring-neutral-700">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/70"
+    >
+      <div
+        onClick={e => e.stopPropagation()}
+        className="max-h-[90vh] w-[900px] overflow-auto rounded-xl bg-neutral-900 p-6 ring-1 ring-neutral-700"
+      >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold">Test GUI</h2>
-          <button onClick={onClose} className="rounded bg-neutral-800 px-3 py-1">Close</button>
+          <h2 className="text-xl font-bold">Admin panel</h2>
+          <button
+            onClick={onClose}
+            className="rounded bg-neutral-800 px-3 py-1 transition-colors hover:bg-neutral-700"
+          >
+            Close
+          </button>
         </div>
 
         <div className="mb-3 flex gap-2">
@@ -38,21 +49,21 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
             onClick={() => {
               if (confirm('Reset all progress AND score?')) void api.adminReset();
             }}
-            className="rounded bg-red-800 px-3 py-1"
+            className="rounded bg-red-800 px-3 py-1 transition-colors hover:bg-red-700 active:scale-[.98]"
           >
             Reset progress + score
           </button>
           <button
             onClick={() => void api.adminRerandomize()}
-            className="rounded bg-indigo-800 px-3 py-1"
+            className="rounded bg-indigo-800 px-3 py-1 transition-colors hover:bg-indigo-700 active:scale-[.98]"
           >
             Re-randomize pool
           </button>
           <button
-            onClick={() => void api.adminAddArea('MORYTANIA')}
-            className="rounded bg-emerald-800 px-3 py-1"
+            onClick={() => void api.adminAddArea('KARAMJA')}
+            className="rounded bg-emerald-800 px-3 py-1 transition-colors hover:bg-emerald-700 active:scale-[.98]"
           >
-            Bring in Morytania
+            Bring in Karamja
           </button>
         </div>
 
@@ -62,7 +73,7 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
               <button
                 key={`${t}-${tier}`}
                 onClick={() => void api.adminReroll(t, tier)}
-                className="rounded bg-neutral-800 px-2 py-1 text-sm"
+                className="rounded bg-neutral-800 px-2 py-1 text-sm transition-colors hover:bg-neutral-700 active:scale-[.98]"
               >
                 Reroll {t} {tier}
               </button>
@@ -76,8 +87,10 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
             <button
               key={p.id}
               onClick={() => setProfileId(p.id as ProfileId)}
-              className={`rounded px-3 py-1 ${
-                profileId === p.id ? 'bg-yellow-600 text-neutral-900' : 'bg-neutral-800'
+              className={`rounded px-3 py-1 transition-colors ${
+                profileId === p.id
+                  ? 'bg-yellow-600 text-neutral-900'
+                  : 'bg-neutral-800 hover:bg-neutral-700'
               }`}
             >
               {p.displayName}
@@ -89,8 +102,9 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
           value={q}
           onChange={e => setQ(e.target.value)}
           placeholder="Search tasks…"
-          className="mb-2 w-full rounded bg-neutral-800 px-3 py-2"
+          className="mb-1 w-full rounded bg-neutral-800 px-3 py-2"
         />
+        <p className="mb-2 text-xs opacity-50">Showing {filtered.length} eligible tasks.</p>
 
         <ul className="space-y-1 text-sm">
           {filtered.map(t => {
@@ -108,8 +122,10 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
                   <span className="text-xs opacity-70">{ps}</span>
                   <button
                     onClick={() => void api.adminToggle(profileId, t.id)}
-                    className={`rounded px-2 py-0.5 ${
-                      ps === 'COMPLETED' ? 'bg-green-700' : 'bg-neutral-700'
+                    className={`rounded px-2 py-0.5 transition-colors ${
+                      ps === 'COMPLETED'
+                        ? 'bg-green-700 hover:bg-green-600'
+                        : 'bg-neutral-700 hover:bg-neutral-600'
                     }`}
                   >
                     Toggle
@@ -119,10 +135,6 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
             );
           })}
         </ul>
-
-        <p className="mt-3 text-xs opacity-50">
-          Showing {filtered.length} of {state.tasks.length} tasks.
-        </p>
       </div>
     </div>
   );

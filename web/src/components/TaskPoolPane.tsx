@@ -19,45 +19,48 @@ export function TaskPoolPane({ state, open, onToggle }: {
     >
       <button
         onClick={onToggle}
-        className="border-b border-neutral-800 px-2 py-2 text-left text-xs"
+        className="border-b border-neutral-800 px-2 py-2 text-left text-xs transition-colors hover:bg-neutral-900"
       >
         {open ? 'Hide pool ▶' : '◀'}
       </button>
 
       {open && (
-        <div className="grid flex-1 grid-cols-2 gap-3 overflow-auto p-2 text-xs">
-          {state.pool.map(p => {
-            const dividerAt = Math.max(p.divider.red, p.divider.green);
-            return (
-              <div key={p.tier}>
-                <h3 className="mb-2 text-sm font-semibold">{p.tier}</h3>
-                <ol className="space-y-0.5">
-                  {p.entries.map(e => {
-                    const t = byId.get(e.taskId);
-                    const bothDisabled = e.redState === 'DISABLED' && e.greenState === 'DISABLED';
-                    const isDividerRow = e.index === dividerAt && dividerAt >= 0;
-                    return (
-                      <li key={e.taskId}>
-                        <div
-                          className={`flex items-center gap-1 ${
-                            bothDisabled ? 'opacity-60 line-through' : ''
-                          }`}
-                        >
-                          <Dot state={e.redState} color="red" />
-                          <span className="flex-1 truncate">{t?.name ?? `#${e.taskId}`}</span>
-                          <Dot state={e.greenState} color="green" />
-                        </div>
-                        {isDividerRow && (
-                          <div className="my-1 border-t border-dashed border-neutral-700" />
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            );
-          })}
-        </div>
+        <>
+          <h2 className="border-b border-neutral-800 px-3 py-2 text-sm font-semibold">Task pool</h2>
+          <div className="grid flex-1 grid-cols-2 gap-3 overflow-auto p-2 text-xs">
+            {state.pool.map(p => {
+              const dividerAt = Math.max(p.divider.red, p.divider.green);
+              return (
+                <div key={p.tier}>
+                  <h3 className="mb-2 text-sm font-semibold">{p.tier}</h3>
+                  <ol className="space-y-0.5">
+                    {p.entries.map(e => {
+                      const t = byId.get(e.taskId);
+                      const bothDisabled = e.redState === 'DISABLED' && e.greenState === 'DISABLED';
+                      const isDividerRow = e.index === dividerAt && dividerAt >= 0;
+                      return (
+                        <li key={e.taskId}>
+                          <div
+                            className={`flex items-center gap-1 ${
+                              bothDisabled ? 'opacity-60 line-through' : ''
+                            }`}
+                          >
+                            <Dot state={e.redState} color="red" />
+                            <span className="flex-1 truncate">{t?.name ?? `#${e.taskId}`}</span>
+                            <Dot state={e.greenState} color="green" />
+                          </div>
+                          {isDividerRow && (
+                            <div className="my-1 border-t border-dashed border-neutral-700" />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </aside>
   );

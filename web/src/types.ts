@@ -4,7 +4,12 @@ export type Tier      = 'EASY' | 'MEDIUM';
 export type CellState = 'ACTIVE' | 'COMPLETED' | 'DISABLED';
 export type PoolState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'INACTIVE';
 
-export interface Profile { id: ProfileId; team: Team; displayName: string; }
+export interface ProfileCompleted { easy: number; medium: number; }
+export interface Profile {
+  id: ProfileId; team: Team; displayName: string;
+  totalLevel?: number; combatLevel?: number; rsn?: string;
+  completed: ProfileCompleted;
+}
 export interface Score   { team: Team; easyPoints: number; mediumPoints: number; total: number; }
 export interface BoardCell { taskId: number; state: CellState; }
 export interface Board {
@@ -22,6 +27,7 @@ export interface PoolTier {
 }
 export interface Task {
   id: number; name: string; description: string; tier: string; area: string;
+  enabledArea: boolean;
 }
 export interface LogEntry {
   id: number; ts: string;
@@ -40,4 +46,5 @@ export interface GameState {
   pool: PoolTier[];
   tasks: Task[];
   log: LogEntry[];
+  firstCompleter?: FirstCompleter;
 }
