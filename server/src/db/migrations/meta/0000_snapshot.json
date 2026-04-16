@@ -1,5 +1,5 @@
 {
-  "id": "4bfb2736-cd6e-426d-a4f8-6d25195054d7",
+  "id": "7e41e06f-df90-4bd2-87ff-c32d6387a2a6",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -373,12 +373,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "varbit_id": {
-          "name": "varbit_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         },
         "skill": {
           "name": "skill",

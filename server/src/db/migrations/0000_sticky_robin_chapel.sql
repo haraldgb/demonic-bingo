@@ -57,7 +57,6 @@ CREATE TABLE IF NOT EXISTS "tasks" (
 	"description" text DEFAULT '' NOT NULL,
 	"tier" "tier" NOT NULL,
 	"area" text NOT NULL,
-	"varbit_id" integer,
 	"skill" text,
 	"banned" boolean DEFAULT false NOT NULL,
 	"enabled_area" boolean DEFAULT false NOT NULL

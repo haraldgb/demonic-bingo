@@ -7,13 +7,14 @@ export const cellStateEnum   = pgEnum('cell_state', ['ACTIVE','COMPLETED','DISAB
 export const actorKindEnum   = pgEnum('actor_kind', ['PROFILE','ADMIN','SYSTEM']);
 export const sourceEnum      = pgEnum('source', ['WEB','PLUGIN','SYSTEM']);
 
+// id is the league task sortId (0..1591), matching wiki `id=` and the completion
+// bit position across the 50 TASK_VARPS (see plugin).
 export const tasks = pgTable('tasks', {
   id:          integer('id').primaryKey(),
   name:        text('name').notNull(),
   description: text('description').notNull().default(''),
   tier:        tierEnum('tier').notNull(),
   area:        text('area').notNull(),
-  varbitId:    integer('varbit_id'),
   skill:       text('skill'),
   banned:      boolean('banned').notNull().default(false),
   enabledArea: boolean('enabled_area').notNull().default(false),

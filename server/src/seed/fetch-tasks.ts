@@ -5,9 +5,11 @@ const REPO =
 const WIKI =
   'https://oldschool.runescape.wiki/api.php?action=parse&page=Demonic_Pacts_League/Tasks&prop=wikitext&format=json';
 
-// Actual LEAGUE_6.min.json shape — only completionPercent/skills/wikiNotes/location.
-// No name/tier/area/varbit. dbRowId does NOT join with wiki id= (different ID spaces).
-// Raw JSON is not used for MergedTask — wiki is the authoritative source.
+// task-json-store/tasks/LEAGUE_6.min.json — the authoritative task catalog.
+// Each entry: { dbRowId, sortId, completionPercent?, skills?, wikiNotes?, location? }
+// sortId (0..1591) is also the bit position across the 50 LEAGUE_TASK varps
+// (see TASK_VARPS in plugin), and matches the wiki's `id=` parameter.
+// dbRowId is the OSRS cache DB table row — only useful at runtime from RuneLite.
 const RawTask = z.object({
   dbRowId: z.number(),
   sortId: z.number(),
@@ -24,44 +26,25 @@ const RawTask = z.object({
 const VALID_TIERS = new Set(['EASY', 'MEDIUM', 'HARD', 'ELITE', 'MASTER']);
 
 export interface MergedTask {
+  /** sortId — also the wiki id and the completion-bit position across TASK_VARPS. */
   id: number;
   name: string;
   description: string;
   tier: 'EASY' | 'MEDIUM' | 'HARD' | 'ELITE' | 'MASTER';
-  area: string; // uppercased: GENERAL | VARLAMORE | KARAMJA | ...
-  /** Always null — neither source provides varbit IDs for LEAGUE_6. */
-  varbitId: number | null;
-  skill: string | null; // first skill from wiki s={{SCP|SkillName|...}}
+  area: string;       // uppercased, e.g. GENERAL | VARLAMORE | MORYTANIA
+  skill: string | null;
 }
 
-/**
- * Split a MediaWiki template's inner content on `|` while respecting:
- * - nested {{ }} template brackets
- * - [[ ]] wiki link brackets (which may contain | as display text separator)
- */
 function splitTemplateParts(s: string): string[] {
   const parts: string[] = [];
-  let depth = 0; // tracks {{ }} nesting
-  let linkDepth = 0; // tracks [[ ]] nesting
-  let start = 0;
-
+  let depth = 0, linkDepth = 0, start = 0;
   for (let i = 0; i < s.length; i++) {
-    const c = s[i]!;
-    const c2 = s[i + 1];
-
-    if (c === '{' && c2 === '{') {
-      depth++;
-      i++;
-    } else if (c === '}' && c2 === '}') {
-      depth--;
-      i++;
-    } else if (c === '[' && c2 === '[') {
-      linkDepth++;
-      i++;
-    } else if (c === ']' && c2 === ']') {
-      linkDepth--;
-      i++;
-    } else if (c === '|' && depth === 0 && linkDepth === 0) {
+    const c = s[i]!, c2 = s[i + 1];
+    if (c === '{' && c2 === '{')      { depth++;     i++; }
+    else if (c === '}' && c2 === '}') { depth--;     i++; }
+    else if (c === '[' && c2 === '[') { linkDepth++; i++; }
+    else if (c === ']' && c2 === ']') { linkDepth--; i++; }
+    else if (c === '|' && depth === 0 && linkDepth === 0) {
       parts.push(s.slice(start, i));
       start = i + 1;
     }
@@ -70,65 +53,36 @@ function splitTemplateParts(s: string): string[] {
   return parts;
 }
 
-/**
- * Extract named params from template parts starting at index `fromIndex`.
- * Returns a Record<string, string> of key=value pairs.
- */
 function extractNamed(parts: string[], fromIndex: number): Record<string, string> {
   const named: Record<string, string> = {};
   for (let i = fromIndex; i < parts.length; i++) {
     const part = parts[i]!;
     const eq = part.indexOf('=');
-    if (eq > 0) {
-      const key = part.slice(0, eq).trim();
-      const val = part.slice(eq + 1).trim();
-      named[key] = val;
-    }
+    if (eq > 0) named[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
   }
   return named;
 }
 
-/**
- * Extract first skill name from wiki `s=` parameter value.
- * E.g. "{{SCP|Firemaking|15|link=yes}}" → "FIREMAKING"
- *      "{{SCP|Magic|9|link=yes}}, {{SCP|Ranged|40|link=yes}}" → "MAGIC"
- *      "" or "|" → null
- */
 function extractSkill(sParam: string): string | null {
   if (!sParam) return null;
   const m = /\{\{SCP\|([^|}\s]+)/.exec(sParam);
-  if (!m || !m[1]) return null;
-  return m[1].toUpperCase();
+  return m?.[1]?.toUpperCase() ?? null;
 }
 
-/**
- * Strip wikitext markup from description text.
- * Converts [[Target|Display]] → Display, [[Target]] → Target,
- * removes remaining {{ }} template references.
- */
 function stripWikitext(s: string): string {
-  // [[Target|Display]] → Display
   s = s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2');
-  // [[Target]] → Target
   s = s.replace(/\[\[([^\]]+)\]\]/g, '$1');
-  // {{Template|...}} → ''
   s = s.replace(/\{\{[^}]*\}\}/g, '');
   return s.trim();
 }
 
-/** Parse all {{DPLTaskRow|...}} entries from wikitext into a list. */
-function parseWikitext(wikitext: string): Array<{
-  id: number;
-  name: string;
-  description: string;
-  tier: string;
-  region: string;
-  skill: string | null;
-}> {
-  const results: ReturnType<typeof parseWikitext> = [];
+interface WikiRow {
+  id: number; name: string; description: string;
+  tier: string; region: string; skill: string | null;
+}
 
-  // Find each {{DPLTaskRow| opening and extract until matching closing }}
-  // Using index-based scan to handle nested {{ }} (e.g. {{SCP|...}}) correctly.
+function parseWikitext(wikitext: string): WikiRow[] {
+  const results: WikiRow[] = [];
   const marker = '{{DPLTaskRow|';
   let pos = 0;
 
@@ -136,25 +90,15 @@ function parseWikitext(wikitext: string): Array<{
     const start = wikitext.indexOf(marker, pos);
     if (start === -1) break;
 
-    // Scan forward counting braces to find the matching }}
-    let depth = 1;
-    let i = start + 2; // past the first {{
+    let depth = 1, i = start + 2;
     while (i < wikitext.length && depth > 0) {
-      if (wikitext[i] === '{' && wikitext[i + 1] === '{') {
-        depth++;
-        i += 2;
-      } else if (wikitext[i] === '}' && wikitext[i + 1] === '}') {
-        depth--;
-        if (depth > 0) i += 2; // only advance past inner }}
-        else break; // found the closing }} of the outer template
-      } else {
-        i++;
-      }
+      if (wikitext[i] === '{' && wikitext[i + 1] === '{')      { depth++; i += 2; }
+      else if (wikitext[i] === '}' && wikitext[i + 1] === '}') { depth--; if (depth > 0) i += 2; else break; }
+      else i++;
     }
 
     const inner = wikitext.slice(start + marker.length, i);
-    pos = i + 2; // continue after the closing }}
-
+    pos = i + 2;
     if (!inner) continue;
 
     const parts = splitTemplateParts(inner);
@@ -182,25 +126,24 @@ function parseWikitext(wikitext: string): Array<{
 
 export async function fetchMergedTasks(): Promise<MergedTask[]> {
   const [rawRes, wikiRes] = await Promise.all([fetch(REPO), fetch(WIKI)]);
-  if (!rawRes.ok) throw new Error(`task-json-store ${rawRes.status}`);
+  if (!rawRes.ok)  throw new Error(`task-json-store ${rawRes.status}`);
   if (!wikiRes.ok) throw new Error(`wiki ${wikiRes.status}`);
 
-  // Parse raw — validated but not merged (no shared key with wiki)
-  const rawJson: unknown = await rawRes.json();
-  z.array(RawTask).parse(rawJson); // validates shape; data not used for merge
+  const rawParsed: z.infer<typeof RawTask>[] = z.array(RawTask).parse(await rawRes.json());
+  const rawBySortId = new Map<number, z.infer<typeof RawTask>>(rawParsed.map(r => [r.sortId, r]));
 
-  // Extract wikitext
-  const wikiJson = (await wikiRes.json()) as {
-    parse: { wikitext: { '*': string } };
-  };
-  const wikitext = wikiJson.parse.wikitext['*'];
-  const wikiRows = parseWikitext(wikitext);
+  const wikiJson = (await wikiRes.json()) as { parse: { wikitext: { '*': string } } };
+  const wikiRows = parseWikitext(wikiJson.parse.wikitext['*']);
 
   const tasks: MergedTask[] = [];
-
   for (const row of wikiRows) {
     const tierUpper = row.tier.toUpperCase();
     if (!VALID_TIERS.has(tierUpper)) continue;
+
+    // Skill can come from the wiki's s= param (SCP template) or, as a fallback,
+    // from task-json-store's skills[0].skill joined by sortId↔wiki id.
+    const fromRaw = rawBySortId.get(row.id);
+    const skill = row.skill ?? fromRaw?.skills?.[0]?.skill?.toUpperCase() ?? null;
 
     tasks.push({
       id: row.id,
@@ -208,8 +151,7 @@ export async function fetchMergedTasks(): Promise<MergedTask[]> {
       description: row.description,
       tier: tierUpper as MergedTask['tier'],
       area: row.region.toUpperCase() || 'GLOBAL',
-      varbitId: null,
-      skill: row.skill,
+      skill,
     });
   }
 
