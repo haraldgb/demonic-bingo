@@ -1,6 +1,6 @@
 import type { Team, Tier } from './types.js';
 import { db, schema } from '../db/client.js';
-import { and, asc, eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 
 export interface BoardRoll { taskIds: number[]; }
 
