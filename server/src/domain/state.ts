@@ -1,5 +1,5 @@
 import { db, schema } from '../db/client.js';
-import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { asc, desc, isNotNull, sql } from 'drizzle-orm';
 import { rollBoard } from './board.js';
 import type { Tier, Team } from './types.js';
 
