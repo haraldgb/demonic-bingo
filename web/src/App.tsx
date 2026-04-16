@@ -14,7 +14,6 @@ export default function App() {
   const clearProfile = useProfile(s => s.setProfile);
   const disableMode = useUI(s => s.disableMode);
 
-  const [poolOpen, setPoolOpen] = useState(true);
   const [logOpen, setLogOpen]   = useState(false);
   const [testOpen, setTestOpen] = useState(false);
 
@@ -50,7 +49,21 @@ export default function App() {
         }`}
       >
         {/* title — left */}
-        <div className="shrink-0 text-2xl font-bold text-red-500">Demonic Bingo</div>
+        <div className="shrink-0">
+          <img
+            src="https://oldschool.runescape.wiki/images/Leagues_VI_-_Demonic_Pacts_logo.png"
+            alt="Demonic Bingo"
+            className="h-12 w-auto"
+            onError={(e) => {
+              const t = e.currentTarget;
+              t.style.display = 'none';
+              const s = document.createElement('span');
+              s.className = 'text-3xl font-bold tracking-wide text-red-500';
+              s.innerText = 'Demonic Bingo';
+              t.parentElement?.appendChild(s);
+            }}
+          />
+        </div>
 
         {/* scores — center */}
         <div className="flex flex-1 items-center justify-center gap-6">
@@ -62,7 +75,7 @@ export default function App() {
               }`}
             >
               <div className="text-4xl font-bold leading-none">{s.total}</div>
-              <div className="mt-0.5 text-xs opacity-60">e{s.easyPoints} · m{s.mediumPoints}</div>
+              <div className="mt-0.5 text-xs opacity-60">E-{s.easyPoints} · M-{s.mediumPoints}</div>
             </div>
           ))}
         </div>
@@ -87,13 +100,13 @@ export default function App() {
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        <main className="flex flex-1 gap-4 overflow-hidden p-4">
+      <div className="flex flex-1 overflow-y-auto overflow-x-hidden">
+        <main className="flex flex-1 gap-4 p-4">
           <TeamSection state={state} team="RED"   myProfile={myProfile} />
           <TeamSection state={state} team="GREEN" myProfile={myProfile} />
         </main>
         <div className={`transition-opacity ${dimmedWhenActive ? 'opacity-40' : ''}`}>
-          <TaskPoolPane state={state} open={poolOpen} onToggle={() => setPoolOpen(o => !o)} />
+          <TaskPoolPane state={state} />
         </div>
       </div>
 

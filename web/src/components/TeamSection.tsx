@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { GameState, Team, Profile, Tier } from '../types';
 import { Board } from './Board';
 import { api } from '../api/client';
@@ -24,8 +23,6 @@ function Avatar({ profile, team }: { profile: Profile; team: Team }) {
   const ringColor = team === 'RED' ? 'ring-red-500' : 'ring-emerald-500';
   const initial = (profile.rsn?.[0] ?? profile.displayName[0] ?? '?').toUpperCase();
   const label = profile.rsn ?? profile.displayName;
-  const tl = profile.totalLevel != null ? profile.totalLevel : '—';
-  const cb = profile.combatLevel != null ? profile.combatLevel : '—';
 
   return (
     <div className="group relative">
@@ -37,11 +34,18 @@ function Avatar({ profile, team }: { profile: Profile; team: Team }) {
       </div>
 
       {/* callout — shown on group-hover */}
-      <div className="pointer-events-none absolute right-0 top-14 z-20 w-48 rounded-lg bg-neutral-800 p-3 text-xs shadow-xl ring-1 ring-neutral-700 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="pointer-events-none absolute left-1/2 top-14 z-20 w-48 -translate-x-1/2 rounded-lg bg-neutral-800 p-3 text-xs shadow-xl ring-1 ring-neutral-700 opacity-0 transition-opacity group-hover:opacity-100">
         <p className="mb-1 font-bold text-neutral-100">{label}</p>
-        <p className="mb-1 text-neutral-400">
-          TL {tl} · CB {cb}
-        </p>
+        <div className="mb-1 flex flex-col gap-1 text-neutral-300">
+          <div className="flex items-center gap-2">
+            <img src="https://oldschool.runescape.wiki/images/Stats_icon.png?1b467" alt="Total" className="h-4 w-4" />
+            <span>{profile.totalLevel ?? '—'}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <img src="https://oldschool.runescape.wiki/images/Attack_style_icon.png?ceb2e" alt="Combat" className="h-4 w-4" />
+            <span>{profile.combatLevel ?? '—'}</span>
+          </div>
+        </div>
         <div className="flex items-center gap-2 text-neutral-300">
           <TierBadge tier="easy" />
           <span>{profile.completed.easy}</span>
@@ -67,21 +71,11 @@ export function TeamSection({
   const disableMode = useUI(s => s.disableMode);
   const setDisableMode = useUI(s => s.setDisableMode);
 
-  const [easyOpen, setEasyOpen]     = useState(true);
-  const [mediumOpen, setMediumOpen] = useState(true);
-
   const easy = state.boards.find(b => b.team === team && b.tier === 'EASY');
   const med  = state.boards.find(b => b.team === team && b.tier === 'MEDIUM');
   const canAct = myProfile.team === team;
 
   const teamProfiles = state.profiles.filter(p => p.team === team);
-
-  const countCompleted = (tier: Tier) => {
-    const p = state.pool.find(x => x.tier === tier);
-    if (!p) return 0;
-    const side = team === 'RED' ? 'redState' : 'greenState';
-    return p.entries.filter(e => e[side] === 'COMPLETED').length;
-  };
 
   const color = team === 'RED'
     ? 'border-red-800 bg-red-950/40'
@@ -102,7 +96,7 @@ export function TeamSection({
       );
     }
 
-    const completed = countCompleted(tier);
+    const boardCompleted = board.cells.filter(c => c.state === 'COMPLETED').length;
     const disabled = !canAct;
 
     // for disable mode: only this tier glows; others on this team are dim
@@ -111,26 +105,18 @@ export function TeamSection({
 
     const boardMode = isThisTierTarget ? 'disable' : 'toggle';
 
-    const isOpen = tier === 'EASY' ? easyOpen : mediumOpen;
-    const toggleOpen = () =>
-      tier === 'EASY' ? setEasyOpen(v => !v) : setMediumOpen(v => !v);
-
     return (
       <div
         key={tier}
         className={`rounded-lg bg-neutral-900/60 p-3 transition-opacity ${dimTier ? 'opacity-40' : ''}`}
       >
-        {/* tier header — click to collapse */}
-        <button
-          onClick={toggleOpen}
-          className="mb-2 flex w-full items-center justify-between text-sm transition-colors hover:text-neutral-200"
-        >
+        {/* tier header */}
+        <div className="mb-2 flex w-full items-center justify-between text-sm">
           <div className="flex items-center gap-2">
             <span className="font-semibold">{tier}</span>
-            <span className="opacity-70">{completed} completed · {board.size}×{board.size}</span>
+            <span className="ml-2 opacity-70">{boardCompleted} tasks on board completed · {board.size}×{board.size}</span>
           </div>
-          <span className="opacity-50 text-xs">{isOpen ? '▲' : '▼'}</span>
-        </button>
+        </div>
 
         {/* action buttons */}
         <div className="mb-2 flex gap-2">
@@ -169,36 +155,38 @@ export function TeamSection({
           </div>
         )}
 
-        {/* board — collapsible */}
-        {isOpen && (
-          <Board
-            board={board}
-            state={state}
-            canAct={canAct}
-            profileId={myProfile.id}
-            mode={boardMode}
-            ring={isThisTierTarget}
-          />
-        )}
+        <Board
+          board={board}
+          state={state}
+          canAct={canAct}
+          profileId={myProfile.id}
+          mode={boardMode}
+          ring={isThisTierTarget}
+        />
       </div>
     );
   };
 
   return (
     <section
-      className={`relative flex h-full flex-1 flex-col overflow-hidden rounded-xl border p-4 transition-opacity ${color} ${
+      className={`flex flex-1 flex-col rounded-xl border p-4 transition-opacity ${color} ${
         dimSection ? 'opacity-40' : ''
       }`}
     >
-      {/* avatars top-right */}
-      <div className="absolute right-4 top-4 flex gap-2">
+      {/* heading */}
+      <h2 className="mb-2 text-lg font-bold">
+        {team === 'RED' ? 'Red' : 'Green'} Team
+      </h2>
+
+      {/* avatars — centered below heading */}
+      <div className="mb-2 flex justify-center gap-3">
         {teamProfiles.map(p => (
           <Avatar key={p.id} profile={p} team={team} />
         ))}
       </div>
 
-      {/* tier boards — scrollable */}
-      <div className="flex-1 overflow-auto space-y-3 pr-1">
+      {/* tier boards */}
+      <div className="space-y-3">
         {renderTier('EASY', easy)}
         {renderTier('MEDIUM', med)}
       </div>

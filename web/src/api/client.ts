@@ -20,7 +20,8 @@ export const api = {
   disableCell: (profileId: ProfileId, tier: Tier, cellIndex: number) =>
     post('/api/actions/disable-cell', { profileId, tier, cellIndex }),
 
-  adminReset:       () => post('/api/admin/reset', {}),
+  adminReset:          () => post('/api/admin/reset', {}),
+  adminResetProfiles:  () => post('/api/admin/reset-profiles', {}),
   adminRerandomize: () => post('/api/admin/rerandomize-pool', {}),
   adminAddArea:     (area: string) => post('/api/admin/add-area', { area }),
   adminReroll:      (team: Team, tier: Tier) => post('/api/admin/reroll-board', { team, tier }),

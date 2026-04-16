@@ -10,10 +10,15 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
   const team = (selectedProfile?.team ?? 'RED') as Team;
   const sideKey = team === 'RED' ? 'redState' : 'greenState';
 
+  const ALLOWED_TIERS = new Set(['EASY', 'MEDIUM']);
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase();
-    const matcher = (name: string) => qq === '' || name.toLowerCase().includes(qq);
-    return state.tasks.filter(t => t.enabledArea && matcher(t.name));
+    return state.tasks.filter(t =>
+      ALLOWED_TIERS.has(t.tier) &&
+      t.enabledArea &&
+      (qq === '' || t.name.toLowerCase().includes(qq)),
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, state.tasks]);
 
   const poolStateFor = (taskId: number) => {
@@ -52,6 +57,14 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
             className="rounded bg-red-800 px-3 py-1 transition-colors hover:bg-red-700 active:scale-[.98]"
           >
             Reset progress + score
+          </button>
+          <button
+            onClick={() => {
+              if (confirm('Reset all profile stats (RSN, levels)?')) void api.adminResetProfiles();
+            }}
+            className="rounded bg-rose-800 px-3 py-1 transition-colors hover:bg-rose-700 active:scale-[.98]"
+          >
+            Reset profiles
           </button>
           <button
             onClick={() => void api.adminRerandomize()}

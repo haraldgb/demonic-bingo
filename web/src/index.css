@@ -8,4 +8,4 @@
 }
 .bingo-flash-red   { background-color: rgb(239 68 68); }
 .bingo-flash-green { background-color: rgb(16 185 129); }
-.bingo-flash-anim  { animation: bingo-flash 1.2s ease-out 1 both; }
+.bingo-flash-anim  { animation: bingo-flash 1.2s ease-out 2 both; }
