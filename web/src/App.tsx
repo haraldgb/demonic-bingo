@@ -51,7 +51,7 @@ export default function App() {
         {/* title — left */}
         <div className="shrink-0">
           <img
-            src="https://oldschool.runescape.wiki/images/Leagues_VI_-_Demonic_Pacts_logo.png"
+            src="https://oldschool.runescape.wiki/images/Demonic_Pacts_League_logo.png?4aaa2"
             alt="Demonic Bingo"
             className="h-12 w-auto"
             onError={(e) => {
