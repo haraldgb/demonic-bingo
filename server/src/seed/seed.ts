@@ -53,9 +53,8 @@ async function main() {
     }
   });
 
-  // NOTE: createRoundWithBoards() is implemented in Task 8. Re-enable this block after T8 lands.
-  // const { createRoundWithBoards } = await import('../domain/state.js');
-  // for (const tier of ['EASY', 'MEDIUM'] as const) await createRoundWithBoards(tier);
+  const { createRoundWithBoards } = await import('../domain/state.js');
+  for (const tier of ['EASY', 'MEDIUM'] as const) await createRoundWithBoards(tier);
 
   console.log(
     `Seed complete. ${merged.length} tasks, ${banned.size} banned, ` +
