@@ -31,16 +31,16 @@ export const teamTaskState = pgTable('team_task_state', {
   state:      cellStateEnum('state').notNull(),
   completedByProfile: profileIdEnum('completed_by_profile'),
   completedAt:        timestamp('completed_at', { withTimezone: true }),
-}, t => ({ pk: primaryKey({ columns: [t.team, t.taskId] }) }));
+}, t => [primaryKey({ columns: [t.team, t.taskId] })]);
 
 export const poolOrder = pgTable('pool_order', {
   tier:      tierEnum('tier').notNull(),
   taskId:    integer('task_id').notNull().references(() => tasks.id),
   orderIdx:  integer('order_idx').notNull(),
-}, t => ({
-  pk:   primaryKey({ columns: [t.tier, t.taskId] }),
-  uniq: uniqueIndex('pool_order_tier_idx').on(t.tier, t.orderIdx),
-}));
+}, t => [
+  primaryKey({ columns: [t.tier, t.taskId] }),
+  uniqueIndex('pool_order_tier_idx').on(t.tier, t.orderIdx),
+]);
 
 export const rounds = pgTable('rounds', {
   id:         serial('id').primaryKey(),
@@ -57,7 +57,7 @@ export const boards = pgTable('boards', {
   cells:         jsonb('cells').$type<number[]>().notNull(),
   rerollsUsed:   integer('rerolls_used').notNull().default(0),
   disablesUsed:  integer('disables_used').notNull().default(0),
-}, t => ({ pk: primaryKey({ columns: [t.roundId, t.team] }) }));
+}, t => [primaryKey({ columns: [t.roundId, t.team] })]);
 
 export const currentRounds = pgTable('current_rounds', {
   tier:    tierEnum('tier').primaryKey(),
