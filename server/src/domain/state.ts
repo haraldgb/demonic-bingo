@@ -1,7 +1,8 @@
 import { db, schema } from '../db/client.js';
-import { asc, desc, isNotNull, sql } from 'drizzle-orm';
+import { asc, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { rollBoard } from './board.js';
 import type { Tier, Team } from './types.js';
+import { getFirstCompleter } from '../bus.js';
 
 const BASE = { EASY: 5, MEDIUM: 4 } as const;
 const CAP  = { EASY: 6, MEDIUM: 5 } as const;
@@ -84,8 +85,19 @@ type PoolState = CellState | 'INACTIVE';
 type ActorKind = 'PROFILE' | 'ADMIN' | 'SYSTEM';
 type Source    = 'WEB' | 'PLUGIN' | 'SYSTEM';
 
+export interface FirstCompleterWire {
+  team:      string;
+  taskId:    number;
+  profileId: string;
+  taskName:  string;
+}
+
 export interface GameState {
-  profiles: { id: ProfileId; team: TeamVal; displayName: string }[];
+  profiles: {
+    id: ProfileId; team: TeamVal; displayName: string;
+    totalLevel?: number; combatLevel?: number; rsn?: string;
+    completed: { easy: number; medium: number };
+  }[];
   scores:   { team: TeamVal; easyPoints: number; mediumPoints: number; total: number }[];
   boards: {
     roundId: number; tier: TierVal; team: TeamVal;
@@ -97,12 +109,13 @@ export interface GameState {
     entries: { taskId: number; index: number; redState: PoolState; greenState: PoolState }[];
     divider: { red: number; green: number };
   }[];
-  tasks: { id: number; name: string; description: string; tier: string; area: string }[];
+  tasks: { id: number; name: string; description: string; tier: string; area: string; enabledArea: boolean }[];
   log: {
     id: number; ts: string; actorKind: ActorKind;
     actorProfileId: ProfileId | null;
     source: Source; type: string; message: string;
   }[];
+  firstCompleter?: FirstCompleterWire;
 }
 
 export async function buildGameState(): Promise<GameState> {
@@ -115,6 +128,7 @@ export async function buildGameState(): Promise<GameState> {
     stateRows,
     taskRows,
     eventRows,
+    profileCompletedRows,
   ] = await Promise.all([
     db.select().from(schema.profiles),
     db.select().from(schema.rounds)
@@ -129,10 +143,20 @@ export async function buildGameState(): Promise<GameState> {
       description: schema.tasks.description,
       tier:        schema.tasks.tier,
       area:        schema.tasks.area,
+      enabledArea: schema.tasks.enabledArea,
     }).from(schema.tasks),
     db.select().from(schema.events)
       .orderBy(desc(schema.events.ts))
       .limit(200),
+    db.select({
+      profileId: schema.teamTaskState.completedByProfile,
+      tier:      schema.tasks.tier,
+      count:     sql<number>`COUNT(*)::int`,
+    })
+      .from(schema.teamTaskState)
+      .innerJoin(schema.tasks, eq(schema.teamTaskState.taskId, schema.tasks.id))
+      .where(eq(schema.teamTaskState.state, 'COMPLETED'))
+      .groupBy(schema.teamTaskState.completedByProfile, schema.tasks.tier),
   ]);
 
   // ── scores ──────────────────────────────────────────────────────────────────
@@ -229,16 +253,34 @@ export async function buildGameState(): Promise<GameState> {
     message:        e.message,
   }));
 
+  // ── per-profile completed counts ────────────────────────────────────────────
+  // profileId → { easy, medium }
+  const completedMap = new Map<string, { easy: number; medium: number }>();
+  for (const r of profileCompletedRows) {
+    if (!r.profileId) continue;
+    const entry = completedMap.get(r.profileId) ?? { easy: 0, medium: 0 };
+    if (r.tier === 'EASY')   entry.easy   += r.count;
+    if (r.tier === 'MEDIUM') entry.medium += r.count;
+    completedMap.set(r.profileId, entry);
+  }
+
+  const fc = getFirstCompleter();
+
   return {
     profiles: profileRows.map(p => ({
       id:          p.id as ProfileId,
       team:        p.team as TeamVal,
       displayName: p.displayName,
+      totalLevel:  p.totalLevel  ?? undefined,
+      combatLevel: p.combatLevel ?? undefined,
+      rsn:         p.rsn         ?? undefined,
+      completed:   completedMap.get(p.id) ?? { easy: 0, medium: 0 },
     })),
     scores,
     boards,
     pool,
     tasks: taskRows,
     log,
+    firstCompleter: fc ? { team: fc.team, taskId: fc.taskId, profileId: fc.profileId, taskName: fc.taskName } : undefined,
   };
 }

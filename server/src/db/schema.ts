@@ -24,6 +24,9 @@ export const profiles = pgTable('profiles', {
   id:          profileIdEnum('id').primaryKey(),
   team:        teamEnum('team').notNull(),
   displayName: text('display_name').notNull(),
+  totalLevel:  integer('total_level'),
+  combatLevel: integer('combat_level'),
+  rsn:         text('rsn'),
 });
 
 export const teamTaskState = pgTable('team_task_state', {

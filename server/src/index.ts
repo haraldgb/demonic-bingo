@@ -6,6 +6,7 @@ import { actionRoutes } from './routes/actions.js';
 import { adminRoutes } from './routes/admin.js';
 import { stateRoutes } from './routes/state.js';
 import { streamRoutes } from './routes/stream.js';
+import { profileRoutes } from './routes/profiles.js';
 
 const app = Fastify({ logger: { level: env.LOG_LEVEL, transport: { target: 'pino-pretty' } } });
 await app.register(cors, { origin: true });
@@ -15,4 +16,5 @@ await app.register(actionRoutes);
 await app.register(adminRoutes);
 await app.register(stateRoutes);
 await app.register(streamRoutes);
+await app.register(profileRoutes);
 await app.listen({ port: env.PORT, host: '0.0.0.0' });

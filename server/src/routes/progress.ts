@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { and, eq } from 'drizzle-orm';
 import { db, schema } from '../db/client.js';
 import { logEvent } from '../events.js';
-import { publish } from '../bus.js';
+import { publish, setFirstCompleter } from '../bus.js';
 import { checkAndScore } from '../domain/scoring.js';
 import { buildGameState } from '../domain/state.js';
 
@@ -69,16 +69,9 @@ export async function progressRoutes(app: FastifyInstance) {
         });
       }
 
+      setFirstCompleter({ team, taskId: body.taskId, profileId: body.profileId, taskName: task.name });
       const state = await buildGameState();
-      publish('state', {
-        ...state,
-        firstCompleter: {
-          team,
-          taskId: body.taskId,
-          profileId: body.profileId,
-          taskName: task.name,
-        },
-      });
+      publish('state', state);
       return reply.send({ ok: true });
     } else {
       // Reset: only valid if current state is COMPLETED.
