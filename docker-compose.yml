@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bingo
+      POSTGRES_PASSWORD: bingo
+      POSTGRES_DB: demonic_bingo
+    ports: ["5432:5432"]
+    volumes: [bingo_pg:/var/lib/postgresql/data]
+volumes:
+  bingo_pg:

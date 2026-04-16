@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.DS_Store
+web/dist/
+server/dist/
+bingo-plugin/build/
+bingo-plugin/.gradle/
