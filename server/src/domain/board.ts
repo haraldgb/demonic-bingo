@@ -1,6 +1,7 @@
 import type { Team, Tier } from './types.js';
 import { db, schema } from '../db/client.js';
 import { asc, eq } from 'drizzle-orm';
+import { shuffle } from './pool.js';
 
 export interface BoardRoll { taskIds: number[]; }
 
@@ -29,5 +30,5 @@ export async function rollBoard(team: Team, tier: Tier, size: number): Promise<B
   if (chosen.length < need) {
     throw new Error(`pool exhausted for ${team}/${tier}: need ${need}, got ${chosen.length}`);
   }
-  return { taskIds: chosen };
+  return { taskIds: shuffle(chosen) };
 }
