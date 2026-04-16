@@ -48,6 +48,16 @@ export async function adminRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  app.post('/api/admin/reset-profiles', async () => {
+    await db.update(schema.profiles).set({ totalLevel: null, combatLevel: null, rsn: null });
+    await logEvent({
+      actorKind: 'ADMIN', source: 'WEB', type: 'ADMIN_RESET_PROFILES',
+      message: 'Admin reset all profile stats (RSN / levels)',
+    });
+    await broadcast();
+    return { ok: true };
+  });
+
   app.post('/api/admin/rerandomize-pool', async () => {
     await rerandomizePoolAndRestartRounds();
     await logEvent({ actorKind: 'ADMIN', source: 'WEB', type: 'POOL_RERANDOMIZED', message: 'Admin re-randomized task pool' });
