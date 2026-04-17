@@ -127,11 +127,12 @@ export function TeamSection({
         {/* action buttons */}
         <div className="mb-2 flex gap-2">
           <button
+            title="Shuffle the positions of the tiles on this board. Only usable once per round."
             className="rounded bg-neutral-800 px-2 py-1 text-xs transition-colors hover:bg-neutral-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
             disabled={disabled || board.rerollsUsed >= 1}
             onClick={() => api.reroll(myProfile.id, tier)}
           >
-            Reroll
+            Reroll tile positions
           </button>
 
           {isThisTierTarget ? (

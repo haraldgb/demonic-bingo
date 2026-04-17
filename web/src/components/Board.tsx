@@ -126,10 +126,10 @@ export function Board({
             : STATE_CLS[cell.state];
 
           const overlayIcon =
-            cell.state === 'SCORED'   ? '🔒' :
-            cell.state === 'DISABLED' ? '↪'  : null;
+            cell.state === 'SCORED'   ? '⊠' :
+            cell.state === 'DISABLED' ? '↷' : null;
           const overlayTitle =
-            cell.state === 'SCORED'   ? 'Scored — completed as part of a winning line' :
+            cell.state === 'SCORED'   ? 'Scored (part of winning board)' :
             cell.state === 'DISABLED' ? 'Skipped — not in play' : undefined;
 
           return (

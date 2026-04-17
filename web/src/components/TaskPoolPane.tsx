@@ -5,8 +5,8 @@ function Dot({ state, color }: { state: PoolState; color: 'red' | 'green' }) {
   const teamLabel = color === 'red' ? 'Red' : 'Green';
   if (state === 'ACTIVE')    return <span className={`${c} cursor-default`} title={`${teamLabel}: active on the board`}>●</span>;
   if (state === 'COMPLETED') return <span className={`${c} cursor-default`} title={`${teamLabel}: completed`}>✓</span>;
-  if (state === 'SCORED')    return <span className={`${c} cursor-default`} title={`${teamLabel}: scored (part of a winning line)`}>🔒</span>;
-  if (state === 'DISABLED')  return <span className={`${c} cursor-default`} title={`${teamLabel}: skipped (not in play)`}>↪</span>;
+  if (state === 'SCORED')    return <span className={`${c} cursor-default`} title={`${teamLabel}: scored (part of winning board)`}>⊠</span>;
+  if (state === 'DISABLED')  return <span className={`${c} cursor-default`} title={`${teamLabel}: skipped (not in play)`}>↷</span>;
   return <span className="cursor-default opacity-0" title={`${teamLabel}: not yet in play`}>·</span>;
 }
 
