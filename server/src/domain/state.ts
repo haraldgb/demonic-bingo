@@ -130,7 +130,7 @@ export async function buildGameState(): Promise<GameState> {
     eventRows,
     profileCompletedRows,
   ] = await Promise.all([
-    db.select().from(schema.profiles),
+    db.select().from(schema.profiles).orderBy(asc(schema.profiles.id)),
     db.select().from(schema.rounds)
       .where(isNotNull(schema.rounds.endedAt)),
     db.select().from(schema.currentRounds),
