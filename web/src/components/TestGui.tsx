@@ -2,11 +2,15 @@ import { useMemo, useState } from 'react';
 import type { GameState, ProfileId, Team, Tier, PoolState } from '../types';
 import { api } from '../api/client';
 
-type FilterKey = 'INACTIVE' | 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'BANNED';
-const FILTER_ORDER: FilterKey[] = ['INACTIVE', 'ACTIVE', 'COMPLETED', 'DISABLED', 'BANNED'];
-const DEFAULT_FILTERS: Record<FilterKey, boolean> = {
-  INACTIVE: false, ACTIVE: true, COMPLETED: true, DISABLED: true, BANNED: false,
+type StateFilter = 'INACTIVE' | 'ACTIVE' | 'COMPLETED' | 'SKIPPED' | 'SCORED' | 'BANNED';
+const STATE_FILTERS: StateFilter[] = ['INACTIVE', 'ACTIVE', 'COMPLETED', 'SKIPPED', 'SCORED', 'BANNED'];
+const DEFAULT_STATE: Record<StateFilter, boolean> = {
+  INACTIVE: false, ACTIVE: true, COMPLETED: true, SKIPPED: true, SCORED: true, BANNED: false,
 };
+
+type AreaFilter = 'GENERAL' | 'KARAMJA' | 'VARLAMORE';
+const AREA_FILTERS: AreaFilter[] = ['GENERAL', 'KARAMJA', 'VARLAMORE'];
+const DEFAULT_AREAS: Record<AreaFilter, boolean> = { GENERAL: true, KARAMJA: true, VARLAMORE: true };
 
 function withConfirm(msg: string, fn: () => void | Promise<unknown>) {
   return () => { if (confirm(msg)) void fn(); };
@@ -15,11 +19,12 @@ function withConfirm(msg: string, fn: () => void | Promise<unknown>) {
 export function TestGui({ state, onClose }: { state: GameState; onClose: () => void }) {
   const [profileId, setProfileId] = useState<ProfileId>('P1');
   const [q, setQ] = useState('');
-  const [filters, setFilters] = useState<Record<FilterKey, boolean>>(DEFAULT_FILTERS);
+  const [stateFilters, setStateFilters] = useState<Record<StateFilter, boolean>>(DEFAULT_STATE);
+  const [areaFilters, setAreaFilters] = useState<Record<AreaFilter, boolean>>(DEFAULT_AREAS);
 
   const selectedProfile = state.profiles.find(p => p.id === profileId);
   const team = (selectedProfile?.team ?? 'RED') as Team;
-  const sideKey = team === 'RED' ? 'redState' : 'greenState';
+  const sideKey = team === 'RED' ? 'red' : 'green';
 
   // taskId → { red, green } pool state
   const poolStates = useMemo(() => {
@@ -28,41 +33,74 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
     return m;
   }, [state.pool]);
 
-  function categoriesFor(task: { id: number; banned: boolean }): Set<FilterKey> {
-    const cats = new Set<FilterKey>();
+  // taskId → { tier, orderIdx } from the pool order (determines sort)
+  const poolOrder = useMemo(() => {
+    const m = new Map<number, { tier: Tier; orderIdx: number }>();
+    for (const p of state.pool) for (const e of p.entries) m.set(e.taskId, { tier: p.tier, orderIdx: e.index });
+    return m;
+  }, [state.pool]);
+
+  function categoriesFor(task: { id: number; banned: boolean }): Set<StateFilter> {
+    const cats = new Set<StateFilter>();
     if (task.banned) { cats.add('BANNED'); return cats; }
     const ps = poolStates.get(task.id);
     if (!ps) { cats.add('INACTIVE'); return cats; }
     for (const s of [ps.red, ps.green]) {
       if (s === 'ACTIVE')    cats.add('ACTIVE');
       if (s === 'COMPLETED') cats.add('COMPLETED');
-      if (s === 'DISABLED')  cats.add('DISABLED');
+      if (s === 'DISABLED')  cats.add('SKIPPED');
+      if (s === 'SCORED')    cats.add('SCORED');
       if (s === 'INACTIVE')  cats.add('INACTIVE');
     }
     return cats;
   }
 
-  const ALLOWED_TIERS = new Set(['EASY', 'MEDIUM']);
+  const ALLOWED_TIERS = new Set<string>(['EASY', 'MEDIUM']);
+  const ALLOWED_AREAS = new Set<string>(AREA_FILTERS);
+
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase();
-    const enabled = FILTER_ORDER.filter(k => filters[k]);
-    return state.tasks.filter(t => {
-      if (!ALLOWED_TIERS.has(t.tier)) return false;
-      if (qq !== '' && !t.name.toLowerCase().includes(qq)) return false;
-      const cats = categoriesFor(t);
-      return enabled.some(k => cats.has(k));
-    });
-  }, [q, state.tasks, filters, poolStates]);
+    const enabledStates = STATE_FILTERS.filter(k => stateFilters[k]);
+    const enabledAreas  = AREA_FILTERS.filter(k => areaFilters[k]);
+    const enabledAreaSet = new Set<string>(enabledAreas);
 
-  const poolStateFor = (taskId: number) => {
+    const TIER_ORDER: Record<string, number> = { EASY: 0, MEDIUM: 1 };
+
+    return state.tasks
+      .filter(t => {
+        if (!ALLOWED_TIERS.has(t.tier)) return false;
+        if (!ALLOWED_AREAS.has(t.area)) return false;
+        if (!enabledAreaSet.has(t.area)) return false;
+        if (qq !== '' && !t.name.toLowerCase().includes(qq)) return false;
+        const cats = categoriesFor(t);
+        return enabledStates.some(k => cats.has(k));
+      })
+      .sort((a, b) => {
+        const ta = TIER_ORDER[a.tier] ?? 99;
+        const tb = TIER_ORDER[b.tier] ?? 99;
+        if (ta !== tb) return ta - tb;
+        const oa = poolOrder.get(a.id)?.orderIdx ?? Number.MAX_SAFE_INTEGER;
+        const ob = poolOrder.get(b.id)?.orderIdx ?? Number.MAX_SAFE_INTEGER;
+        if (oa !== ob) return oa - ob;
+        return a.id - b.id;
+      });
+  }, [q, state.tasks, stateFilters, areaFilters, poolStates, poolOrder]);
+
+  const poolStateFor = (taskId: number): PoolState => {
     const ps = poolStates.get(taskId);
     if (!ps) return 'INACTIVE';
-    return ps[sideKey === 'redState' ? 'red' : 'green'];
+    return ps[sideKey];
   };
 
-  const toggleFilter = (k: FilterKey) => setFilters(prev => ({ ...prev, [k]: !prev[k] }));
+  const toggleState = (k: StateFilter) => setStateFilters(prev => ({ ...prev, [k]: !prev[k] }));
+  const toggleArea  = (k: AreaFilter)  => setAreaFilters(prev => ({ ...prev, [k]: !prev[k] }));
 
   const profilesSorted = [...state.profiles].sort((a, b) => a.id.localeCompare(b.id));
+
+  const badgeFor = (ps: PoolState) => {
+    if (ps === 'DISABLED') return 'SKIPPED';
+    return ps;
+  };
 
   return (
     <div
@@ -71,9 +109,9 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="max-h-[90vh] w-[900px] overflow-auto rounded-xl bg-neutral-900 p-6 ring-1 ring-neutral-700"
+        className="flex h-[90vh] w-[900px] flex-col rounded-xl bg-neutral-900 p-6 ring-1 ring-neutral-700"
       >
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex shrink-0 items-center justify-between">
           <h2 className="text-xl font-bold">Admin panel</h2>
           <button
             onClick={onClose}
@@ -83,7 +121,7 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
           </button>
         </div>
 
-        <div className="mb-3 flex gap-2">
+        <div className="mb-3 flex shrink-0 gap-2">
           <button
             onClick={withConfirm('Reset all progress AND score?', () => api.adminReset())}
             className="rounded bg-red-800 px-3 py-1 transition-colors hover:bg-red-700 active:scale-[.98]"
@@ -110,7 +148,7 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
           </button>
         </div>
 
-        <div className="mb-3 grid grid-cols-2 gap-2">
+        <div className="mb-3 grid shrink-0 grid-cols-2 gap-2">
           {(['RED', 'GREEN'] as Team[]).flatMap(t =>
             (['EASY', 'MEDIUM'] as Tier[]).map(tier => (
               <button
@@ -124,7 +162,7 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
           )}
         </div>
 
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-3 flex shrink-0 items-center gap-2">
           <span className="text-sm opacity-70">Profile:</span>
           {profilesSorted.map(p => (
             <button
@@ -141,14 +179,28 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
           ))}
         </div>
 
-        <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
-          <span className="opacity-70">Show:</span>
-          {FILTER_ORDER.map(k => (
+        <div className="mb-3 flex shrink-0 flex-wrap items-center gap-3 text-xs">
+          <span className="opacity-70">State:</span>
+          {STATE_FILTERS.map(k => (
             <label key={k} className="flex cursor-pointer items-center gap-1">
               <input
                 type="checkbox"
-                checked={filters[k]}
-                onChange={() => toggleFilter(k)}
+                checked={stateFilters[k]}
+                onChange={() => toggleState(k)}
+              />
+              <span>{k.charAt(0) + k.slice(1).toLowerCase()}</span>
+            </label>
+          ))}
+        </div>
+
+        <div className="mb-3 flex shrink-0 flex-wrap items-center gap-3 text-xs">
+          <span className="opacity-70">Area:</span>
+          {AREA_FILTERS.map(k => (
+            <label key={k} className="flex cursor-pointer items-center gap-1">
+              <input
+                type="checkbox"
+                checked={areaFilters[k]}
+                onChange={() => toggleArea(k)}
               />
               <span>{k.charAt(0) + k.slice(1).toLowerCase()}</span>
             </label>
@@ -159,11 +211,11 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
           value={q}
           onChange={e => setQ(e.target.value)}
           placeholder="Search tasks…"
-          className="mb-1 w-full rounded bg-neutral-800 px-3 py-2"
+          className="mb-1 w-full shrink-0 rounded bg-neutral-800 px-3 py-2"
         />
-        <p className="mb-2 text-xs opacity-50">Showing {filtered.length} tasks.</p>
+        <p className="mb-2 shrink-0 text-xs opacity-50">Showing {filtered.length} tasks.</p>
 
-        <ul className="space-y-1 text-sm">
+        <ul className="min-h-0 flex-1 space-y-1 overflow-auto text-sm">
           {filtered.map(t => {
             const ps = poolStateFor(t.id);
             return (
@@ -179,7 +231,7 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
                   {t.banned && <span className="ml-2 rounded bg-red-900 px-1 text-[10px]">BANNED</span>}
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="text-xs opacity-70">{ps}</span>
+                  <span className="text-xs opacity-70">{badgeFor(ps)}</span>
                   <button
                     onClick={() => void api.adminToggle(profileId, t.id)}
                     className={`rounded px-2 py-0.5 transition-colors ${
