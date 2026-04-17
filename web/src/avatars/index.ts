@@ -6,6 +6,9 @@ import { lukasTipsySprite } from './sprites/lukas_tipsy';
 import { lukasDrunkSprite } from './sprites/lukas_drunk';
 import { lukasBlastedSprite } from './sprites/lukas_blasted';
 import { haraldSprite } from './sprites/harald';
+import { haraldTipsySprite } from './sprites/harald_tipsy';
+import { haraldDrunkSprite } from './sprites/harald_drunk';
+import { haraldBlastedSprite } from './sprites/harald_blasted';
 import { haraldSleepingSprite } from './sprites/harald_sleeping';
 import { fredrikSprite } from './sprites/fredrik';
 import { oyvindSprite } from './sprites/oyvind';
@@ -29,9 +32,9 @@ export const sprites: Record<AvatarSlug, SpriteSet> = {
   },
   harald: {
     sober:    haraldSprite,
-    tipsy:    haraldSprite,
-    drunk:    haraldSprite,
-    blasted:  haraldSprite,
+    tipsy:    haraldTipsySprite,
+    drunk:    haraldDrunkSprite,
+    blasted:  haraldBlastedSprite,
     sleeping: haraldSleepingSprite,
   },
   fredrik:  same(fredrikSprite),
