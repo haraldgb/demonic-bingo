@@ -65,6 +65,13 @@ export function Board({
 
   const byId = new Map(state.tasks.map(t => [t.id, t]));
 
+  const poolStates = new Map<number, { red: string; green: string }>();
+  for (const p of state.pool) {
+    for (const e of p.entries) {
+      poolStates.set(e.taskId, { red: e.redState, green: e.greenState });
+    }
+  }
+
   const handleCellClick = async (cellIndex: number, cellState: string, taskId: number) => {
     if (mode === 'disable') {
       if (cellState === 'DISABLED') return;
@@ -111,6 +118,12 @@ export function Board({
             clickable = canAct && !isDisabledCell;
           }
 
+          const ps = poolStates.get(cell.taskId);
+          const bothCompleted = cell.state === 'COMPLETED' && ps?.red === 'COMPLETED' && ps?.green === 'COMPLETED';
+          const stateCls = bothCompleted
+            ? 'bg-sky-700/80 text-white'
+            : STATE_CLS[cell.state];
+
           return (
             <button
               key={`${board.team}-${board.tier}-${i}`}
@@ -118,7 +131,7 @@ export function Board({
               disabled={!clickable}
               title={task?.description || `Task #${cell.taskId}`}
               className={`h-24 rounded-md p-1 text-[11px] leading-tight ring-1 ring-black/20 transition-colors ${
-                STATE_CLS[cell.state]
+                stateCls
               } ${
                 mode === 'disable' && !isDisabledCell
                   ? 'cursor-pointer hover:ring-2 hover:ring-amber-400'
