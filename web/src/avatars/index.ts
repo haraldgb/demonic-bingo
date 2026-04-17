@@ -1,0 +1,17 @@
+import type { Sprite } from './types';
+import { neutralSprite } from './sprites/neutral';
+
+export const AVATAR_SLUGS = ['lukas', 'harald', 'fredrik', 'oyvind'] as const;
+export type AvatarSlug = typeof AVATAR_SLUGS[number];
+
+// Populated per-slug in later tasks. For now all four fall back to neutral.
+// Tasks 7–10 will replace these imports.
+export const sprites: Record<AvatarSlug, Sprite> = {
+  lukas:    neutralSprite,
+  harald:   neutralSprite,
+  fredrik:  neutralSprite,
+  oyvind:   neutralSprite,
+};
+
+export { neutralSprite };
+export type { Sprite };
