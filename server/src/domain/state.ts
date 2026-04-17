@@ -109,7 +109,7 @@ export interface GameState {
     entries: { taskId: number; index: number; redState: PoolState; greenState: PoolState }[];
     divider: { red: number; green: number };
   }[];
-  tasks: { id: number; name: string; description: string; tier: string; area: string; enabledArea: boolean }[];
+  tasks: { id: number; name: string; description: string; tier: string; area: string; enabledArea: boolean; banned: boolean }[];
   log: {
     id: number; ts: string; actorKind: ActorKind;
     actorProfileId: ProfileId | null;
@@ -144,6 +144,7 @@ export async function buildGameState(): Promise<GameState> {
       tier:        schema.tasks.tier,
       area:        schema.tasks.area,
       enabledArea: schema.tasks.enabledArea,
+      banned:      schema.tasks.banned,
     }).from(schema.tasks),
     db.select().from(schema.events)
       .orderBy(desc(schema.events.ts))

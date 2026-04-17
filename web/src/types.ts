@@ -27,7 +27,7 @@ export interface PoolTier {
 }
 export interface Task {
   id: number; name: string; description: string; tier: string; area: string;
-  enabledArea: boolean;
+  enabledArea: boolean; banned: boolean;
 }
 export interface LogEntry {
   id: number; ts: string;
