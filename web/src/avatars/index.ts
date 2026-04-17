@@ -2,6 +2,9 @@ import type { Sprite } from './types';
 import type { EffectiveDrunkState } from './drunk';
 import { neutralSprite } from './sprites/neutral';
 import { lukasSprite } from './sprites/lukas';
+import { lukasTipsySprite } from './sprites/lukas_tipsy';
+import { lukasDrunkSprite } from './sprites/lukas_drunk';
+import { lukasBlastedSprite } from './sprites/lukas_blasted';
 import { haraldSprite } from './sprites/harald';
 import { fredrikSprite } from './sprites/fredrik';
 import { oyvindSprite } from './sprites/oyvind';
@@ -16,7 +19,13 @@ function same(s: Sprite): SpriteSet {
 }
 
 export const sprites: Record<AvatarSlug, SpriteSet> = {
-  lukas:    same(lukasSprite),
+  lukas: {
+    sober:    lukasSprite,
+    tipsy:    lukasTipsySprite,
+    drunk:    lukasDrunkSprite,
+    blasted:  lukasBlastedSprite,
+    sleeping: lukasBlastedSprite,
+  },
   harald:   same(haraldSprite),
   fredrik:  same(fredrikSprite),
   oyvind:   same(oyvindSprite),
