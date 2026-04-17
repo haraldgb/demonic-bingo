@@ -25,17 +25,16 @@ export function TaskPoolPane({ state }: { state: GameState }) {
               <ol className="space-y-0.5">
                 {p.entries.map(e => {
                   const t = byId.get(e.taskId);
-                  const bothDisabled = e.redState === 'DISABLED' && e.greenState === 'DISABLED';
+                  const isOutForTeam = (s: typeof e.redState) => s === 'DISABLED' || s === 'SCORED';
+                  const bothOut = isOutForTeam(e.redState) && isOutForTeam(e.greenState);
                   const isDividerRow = e.index === dividerAt && dividerAt >= 0;
                   return (
                     <li key={e.taskId}>
-                      <div
-                        className={`flex items-center gap-1 ${
-                          bothDisabled ? 'opacity-60 line-through' : ''
-                        }`}
-                      >
+                      <div className={`flex items-center gap-1 ${bothOut ? 'opacity-60' : ''}`}>
                         <Dot state={e.redState} color="red" />
-                        <span className="flex-1 truncate">{t?.name ?? `#${e.taskId}`}</span>
+                        <span className={`flex-1 truncate ${bothOut ? 'line-through' : ''}`}>
+                          {t?.name ?? `#${e.taskId}`}
+                        </span>
                         <Dot state={e.greenState} color="green" />
                       </div>
                       {isDividerRow && (
