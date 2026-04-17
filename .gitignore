@@ -6,3 +6,4 @@ web/dist/
 server/dist/
 bingo-plugin/build/
 bingo-plugin/.gradle/
+.worktrees/
