@@ -1,0 +1,58 @@
+import type { Profile, Team } from '../types';
+import { PixelAvatar } from '../avatars/PixelAvatar';
+
+function TierBadge({ tier }: { tier: 'easy' | 'medium' }) {
+  const bg = tier === 'easy' ? 'bg-blue-500' : 'bg-emerald-500';
+  const letter = tier === 'easy' ? 'E' : 'M';
+  return (
+    <span
+      className={`inline-flex h-4 w-4 items-center justify-center rounded-sm ${bg} text-[10px] font-bold text-white`}
+    >
+      {letter}
+    </span>
+  );
+}
+
+export function ProfileAvatar({
+  profile,
+  team,
+  size,
+}: {
+  profile: Profile;
+  team: Team;
+  size: number;
+}) {
+  const label = profile.rsn ?? profile.displayName;
+
+  return (
+    <div className="group relative">
+      <PixelAvatar
+        slug={profile.avatarSlug ?? null}
+        team={team}
+        size={size}
+        className="cursor-default transition-transform hover:scale-105"
+      />
+
+      {/* callout — shown on group-hover */}
+      <div className="pointer-events-none absolute left-1/2 top-full z-20 w-48 -translate-x-1/2 rounded-lg bg-neutral-800 p-3 text-xs shadow-xl ring-1 ring-neutral-700 opacity-0 transition-opacity group-hover:opacity-100">
+        <p className="mb-1 font-bold text-neutral-100">{label}</p>
+        <div className="mb-1 flex flex-col gap-1 text-neutral-300">
+          <div className="flex items-center gap-2">
+            <img src="https://oldschool.runescape.wiki/images/Stats_icon.png?1b467" alt="Total" className="h-4 w-4" />
+            <span>{profile.totalLevel ?? '—'}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <img src="https://oldschool.runescape.wiki/images/Attack_style_icon.png?ceb2e" alt="Combat" className="h-4 w-4" />
+            <span>{profile.combatLevel ?? '—'}</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-neutral-300">
+          <TierBadge tier="easy" />
+          <span>{profile.completed.easy}</span>
+          <TierBadge tier="medium" />
+          <span>{profile.completed.medium}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
