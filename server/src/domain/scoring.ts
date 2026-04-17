@@ -24,40 +24,60 @@ export function findWinningLine(cells: { taskId: number; state: string }[], size
   return null;
 }
 
-export async function checkAndScore(team: Team): Promise<Array<{ tier: Tier; line: WinningLine }>> {
+async function scoreTierTeamOnce(
+  team: Team,
+  tier: Tier,
+): Promise<WinningLine | null> {
+  const [cr] = await db.select().from(schema.currentRounds).where(eq(schema.currentRounds.tier, tier));
+  if (!cr) return null;
+  const [board] = await db.select().from(schema.boards).where(and(eq(schema.boards.roundId, cr.roundId), eq(schema.boards.team, team)));
+  if (!board) return null;
+
+  const states = await db.select().from(schema.teamTaskState).where(eq(schema.teamTaskState.team, team));
+  const stateByTask = new Map(states.map(s => [s.taskId, s.state]));
+  const cellsWithState = board.cells.map(taskId => ({ taskId, state: stateByTask.get(taskId) ?? 'ACTIVE' }));
+
+  const line = findWinningLine(cellsWithState, board.size);
+  if (!line) return null;
+
+  await db.transaction(async tx => {
+    await tx.update(schema.rounds)
+      .set({ winnerTeam: team, endedAt: new Date() })
+      .where(eq(schema.rounds.id, cr.roundId));
+
+    for (const team2 of ['RED', 'GREEN'] as const) {
+      await tx.insert(schema.teamTaskState)
+        .values(line.taskIds.map(taskId => ({ team: team2, taskId, state: 'DISABLED' as const })))
+        .onConflictDoUpdate({
+          target: [schema.teamTaskState.team, schema.teamTaskState.taskId],
+          set: { state: 'DISABLED' },
+        });
+    }
+  });
+
+  await createRoundWithBoards(tier);
+  return line;
+}
+
+// Loops across both teams + both tiers until no winning line is found.
+// Bounded to 20 iterations; practical maximum is small since every score
+// strips tasks from the pool (DISABLED).
+export async function checkAndScore(_triggeredBy: Team): Promise<Array<{ tier: Tier; line: WinningLine }>> {
   const results: Array<{ tier: Tier; line: WinningLine }> = [];
-
-  for (const tier of ['EASY', 'MEDIUM'] as const) {
-    const [cr] = await db.select().from(schema.currentRounds).where(eq(schema.currentRounds.tier, tier));
-    if (!cr) continue;
-    const [board] = await db.select().from(schema.boards).where(and(eq(schema.boards.roundId, cr.roundId), eq(schema.boards.team, team)));
-    if (!board) continue;
-
-    const states = await db.select().from(schema.teamTaskState).where(eq(schema.teamTaskState.team, team));
-    const stateByTask = new Map(states.map(s => [s.taskId, s.state]));
-    const cellsWithState = board.cells.map(taskId => ({ taskId, state: stateByTask.get(taskId) ?? 'ACTIVE' }));
-
-    const line = findWinningLine(cellsWithState, board.size);
-    if (!line) continue;
-
-    await db.transaction(async tx => {
-      await tx.update(schema.rounds)
-        .set({ winnerTeam: team, endedAt: new Date() })
-        .where(eq(schema.rounds.id, cr.roundId));
-
-      for (const team2 of ['RED', 'GREEN'] as const) {
-        await tx.insert(schema.teamTaskState)
-          .values(line.taskIds.map(taskId => ({ team: team2, taskId, state: 'DISABLED' as const })))
-          .onConflictDoUpdate({
-            target: [schema.teamTaskState.team, schema.teamTaskState.taskId],
-            set: { state: 'DISABLED' },
-          });
+  let iter = 0;
+  let changed = true;
+  while (changed && iter < 20) {
+    changed = false;
+    iter++;
+    for (const tier of ['EASY', 'MEDIUM'] as const) {
+      for (const team of ['RED', 'GREEN'] as const) {
+        const line = await scoreTierTeamOnce(team, tier);
+        if (line) {
+          results.push({ tier, line });
+          changed = true;
+        }
       }
-    });
-
-    await createRoundWithBoards(tier);
-    results.push({ tier, line });
+    }
   }
-
   return results;
 }
