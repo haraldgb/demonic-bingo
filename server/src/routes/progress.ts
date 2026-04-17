@@ -28,8 +28,8 @@ export async function progressRoutes(app: FastifyInstance) {
       .where(and(eq(schema.teamTaskState.team, team), eq(schema.teamTaskState.taskId, body.taskId)));
 
     if (body.completed) {
-      // Idempotent: if already COMPLETED or DISABLED, no-op.
-      if (existing?.state === 'COMPLETED' || existing?.state === 'DISABLED') {
+      // Idempotent: if already COMPLETED, DISABLED (skipped), or SCORED, no-op.
+      if (existing?.state === 'COMPLETED' || existing?.state === 'DISABLED' || existing?.state === 'SCORED') {
         return reply.send({ ok: true, noop: true });
       }
 
@@ -77,9 +77,31 @@ export async function progressRoutes(app: FastifyInstance) {
       // Reset: only valid if current state is COMPLETED.
       if (existing?.state !== 'COMPLETED') return reply.send({ ok: true, noop: true });
 
-      await db.update(schema.teamTaskState)
-        .set({ state: 'ACTIVE', completedByProfile: null, completedAt: null })
-        .where(and(eq(schema.teamTaskState.team, team), eq(schema.teamTaskState.taskId, body.taskId)));
+      // If the task is on this team's current board, revert to ACTIVE.
+      // Otherwise the task was completed off-board (e.g. admin toggle) — remove
+      // the row entirely so the task returns to its natural un-completed state
+      // (INACTIVE / banned / not-in-pool).
+      const currentRoundRows = await db.select().from(schema.currentRounds);
+      const currentRoundIds = currentRoundRows.map(r => r.roundId);
+      let onCurrentBoard = false;
+      if (currentRoundIds.length > 0) {
+        const boardsForTeam = await db.select().from(schema.boards).where(eq(schema.boards.team, team));
+        for (const b of boardsForTeam) {
+          if (currentRoundIds.includes(b.roundId) && (b.cells as number[]).includes(body.taskId)) {
+            onCurrentBoard = true;
+            break;
+          }
+        }
+      }
+
+      if (onCurrentBoard) {
+        await db.update(schema.teamTaskState)
+          .set({ state: 'ACTIVE', completedByProfile: null, completedAt: null })
+          .where(and(eq(schema.teamTaskState.team, team), eq(schema.teamTaskState.taskId, body.taskId)));
+      } else {
+        await db.delete(schema.teamTaskState)
+          .where(and(eq(schema.teamTaskState.team, team), eq(schema.teamTaskState.taskId, body.taskId)));
+      }
 
       await logEvent({
         actorKind: 'PROFILE',
@@ -87,7 +109,7 @@ export async function progressRoutes(app: FastifyInstance) {
         source: body.source,
         type: 'TASK_RESET',
         message: `${profile.displayName} reset "${task.name}" (${team})`,
-        payload: { team, taskId: body.taskId },
+        payload: { team, taskId: body.taskId, onCurrentBoard },
       });
 
       publish('state', await buildGameState());

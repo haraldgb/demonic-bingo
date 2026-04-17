@@ -56,7 +56,7 @@ export async function createRoundWithBoards(tier: Tier): Promise<number> {
           target: [schema.teamTaskState.team, schema.teamTaskState.taskId],
           set: {
             state: sql`CASE
-              WHEN ${schema.teamTaskState.state} IN ('COMPLETED','DISABLED')
+              WHEN ${schema.teamTaskState.state} IN ('COMPLETED','DISABLED','SCORED')
               THEN ${schema.teamTaskState.state}
               ELSE EXCLUDED.state
             END`,
@@ -80,7 +80,7 @@ export async function createRoundWithBoards(tier: Tier): Promise<number> {
 type ProfileId = 'P1' | 'P2' | 'P3' | 'P4';
 type TeamVal   = 'RED' | 'GREEN';
 type TierVal   = 'EASY' | 'MEDIUM';
-type CellState = 'ACTIVE' | 'COMPLETED' | 'DISABLED';
+type CellState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'SCORED';
 type PoolState = CellState | 'INACTIVE';
 type ActorKind = 'PROFILE' | 'ADMIN' | 'SYSTEM';
 type Source    = 'WEB' | 'PLUGIN' | 'SYSTEM';

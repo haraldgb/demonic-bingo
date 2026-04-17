@@ -3,7 +3,7 @@ import { pgTable, pgEnum, serial, integer, text, boolean, timestamp, primaryKey,
 export const tierEnum        = pgEnum('tier', ['EASY','MEDIUM','HARD','ELITE','MASTER']);
 export const teamEnum        = pgEnum('team', ['RED','GREEN']);
 export const profileIdEnum   = pgEnum('profile_id', ['P1','P2','P3','P4']);
-export const cellStateEnum   = pgEnum('cell_state', ['ACTIVE','COMPLETED','DISABLED']);
+export const cellStateEnum   = pgEnum('cell_state', ['ACTIVE','COMPLETED','DISABLED','SCORED']);
 export const actorKindEnum   = pgEnum('actor_kind', ['PROFILE','ADMIN','SYSTEM']);
 export const sourceEnum      = pgEnum('source', ['WEB','PLUGIN','SYSTEM']);
 

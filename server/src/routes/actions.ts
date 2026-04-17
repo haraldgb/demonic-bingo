@@ -43,7 +43,7 @@ export async function actionRoutes(app: FastifyInstance) {
         }
       }
 
-      // Ensure new cells are marked ACTIVE; do not overwrite COMPLETED/DISABLED.
+      // Ensure new cells are marked ACTIVE; do not overwrite COMPLETED/DISABLED/SCORED.
       for (const taskId of roll.taskIds) {
         await tx.insert(schema.teamTaskState).values({ team, taskId, state: 'ACTIVE' })
           .onConflictDoNothing();
@@ -85,10 +85,10 @@ export async function actionRoutes(app: FastifyInstance) {
 
     const onBoard = new Set(board.cells); onBoard.delete(removeTaskId);
     const states = await db.select().from(schema.teamTaskState).where(eq(schema.teamTaskState.team, team));
-    const disabled = new Set(states.filter(s => s.state === 'DISABLED').map(s => s.taskId));
+    const excluded = new Set(states.filter(s => s.state === 'DISABLED' || s.state === 'SCORED').map(s => s.taskId));
 
     const replacement = ordered.find(p =>
-      !onBoard.has(p.taskId) && !disabled.has(p.taskId) && p.taskId !== removeTaskId,
+      !onBoard.has(p.taskId) && !excluded.has(p.taskId) && p.taskId !== removeTaskId,
     );
     if (!replacement) return reply.code(409).send({ error: 'no replacement available' });
 

@@ -17,13 +17,13 @@ export async function rollBoard(team: Team, tier: Tier, size: number): Promise<B
     .from(schema.teamTaskState)
     .where(eq(schema.teamTaskState.team, team));
 
-  const disabled = new Set<number>();
-  for (const r of statesRows) if (r.state === 'DISABLED') disabled.add(r.taskId);
+  const excluded = new Set<number>();
+  for (const r of statesRows) if (r.state === 'DISABLED' || r.state === 'SCORED') excluded.add(r.taskId);
 
   const need = size * size;
   const chosen: number[] = [];
   for (const row of ordered) {
-    if (disabled.has(row.taskId)) continue;
+    if (excluded.has(row.taskId)) continue;
     chosen.push(row.taskId);
     if (chosen.length === need) break;
   }

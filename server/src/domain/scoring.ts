@@ -47,10 +47,10 @@ async function scoreTierTeamOnce(
 
     for (const team2 of ['RED', 'GREEN'] as const) {
       await tx.insert(schema.teamTaskState)
-        .values(line.taskIds.map(taskId => ({ team: team2, taskId, state: 'DISABLED' as const })))
+        .values(line.taskIds.map(taskId => ({ team: team2, taskId, state: 'SCORED' as const })))
         .onConflictDoUpdate({
           target: [schema.teamTaskState.team, schema.teamTaskState.taskId],
-          set: { state: 'DISABLED' },
+          set: { state: 'SCORED' },
         });
     }
   });
@@ -61,7 +61,7 @@ async function scoreTierTeamOnce(
 
 // Loops across both teams + both tiers until no winning line is found.
 // Bounded to 20 iterations; practical maximum is small since every score
-// strips tasks from the pool (DISABLED).
+// strips tasks from the pool (SCORED).
 export async function checkAndScore(_triggeredBy: Team): Promise<Array<{ tier: Tier; line: WinningLine }>> {
   const results: Array<{ tier: Tier; line: WinningLine }> = [];
   let iter = 0;
