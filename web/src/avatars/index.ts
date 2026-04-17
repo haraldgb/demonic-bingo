@@ -3,6 +3,7 @@ import { neutralSprite } from './sprites/neutral';
 import { lukasSprite } from './sprites/lukas';
 import { haraldSprite } from './sprites/harald';
 import { fredrikSprite } from './sprites/fredrik';
+import { oyvindSprite } from './sprites/oyvind';
 
 export const AVATAR_SLUGS = ['lukas', 'harald', 'fredrik', 'oyvind'] as const;
 export type AvatarSlug = typeof AVATAR_SLUGS[number];
@@ -13,7 +14,7 @@ export const sprites: Record<AvatarSlug, Sprite> = {
   lukas:    lukasSprite,
   harald:   haraldSprite,
   fredrik:  fredrikSprite,
-  oyvind:   neutralSprite,
+  oyvind:   oyvindSprite,
 };
 
 export { neutralSprite };
