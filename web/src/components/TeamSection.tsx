@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import type { GameState, Team, Profile, Tier } from '../types';
 import { Board } from './Board';
 import { api } from '../api/client';
@@ -63,10 +64,12 @@ export function TeamSection({
   state,
   team,
   myProfile,
+  ref,
 }: {
   state: GameState;
   team: Team;
   myProfile: Profile;
+  ref?: Ref<HTMLElement>;
 }) {
   const disableMode = useUI(s => s.disableMode);
   const setDisableMode = useUI(s => s.setDisableMode);
@@ -169,7 +172,8 @@ export function TeamSection({
 
   return (
     <section
-      className={`flex flex-1 flex-col rounded-xl border p-4 transition-opacity ${color} ${
+      ref={ref}
+      className={`flex flex-1 flex-col rounded-xl border p-4 transition-opacity max-h-[calc(100vh-8rem)] overflow-hidden ${color} ${
         dimSection ? 'opacity-40' : ''
       }`}
     >

@@ -6,7 +6,7 @@ import { TeamSection } from "./components/TeamSection";
 import { TaskPoolPane } from "./components/TaskPoolPane";
 import { LogPane } from "./components/LogPane";
 import { TestGui } from "./components/TestGui";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 export default function App() {
   const { state, flash, dismissFlash } = useGameState();
@@ -16,6 +16,20 @@ export default function App() {
 
   const [logOpen, setLogOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
+
+  const redRef = useRef<HTMLElement>(null);
+  const greenRef = useRef<HTMLElement>(null);
+  const taskRef = useRef<HTMLDivElement>(null);
+
+  const syncBoardScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const top = e.currentTarget.scrollTop;
+    if (redRef.current) redRef.current.scrollTop = top;
+    if (greenRef.current) greenRef.current.scrollTop = top;
+  };
+
+  const forwardWheelToTask = (e: React.WheelEvent) => {
+    taskRef.current?.scrollBy({ top: e.deltaY });
+  };
 
   if (!state) {
     return (
@@ -108,13 +122,25 @@ export default function App() {
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-y-auto overflow-x-hidden">
-        <main className="flex flex-1 gap-4 p-4">
-          <TeamSection state={state} team="RED" myProfile={myProfile} />
-          <TeamSection state={state} team="GREEN" myProfile={myProfile} />
+      <div className="flex flex-1 overflow-hidden">
+        <main className="flex flex-1 gap-4 p-4" onWheel={forwardWheelToTask}>
+          <TeamSection
+            ref={redRef}
+            state={state}
+            team="RED"
+            myProfile={myProfile}
+          />
+          <TeamSection
+            ref={greenRef}
+            state={state}
+            team="GREEN"
+            myProfile={myProfile}
+          />
         </main>
         <div
-          className={`transition-opacity ${dimmedWhenActive ? "opacity-40" : ""}`}
+          ref={taskRef}
+          onScroll={syncBoardScroll}
+          className={`overflow-y-auto overflow-x-hidden transition-opacity ${dimmedWhenActive ? "opacity-40" : ""}`}
         >
           <TaskPoolPane state={state} />
         </div>
