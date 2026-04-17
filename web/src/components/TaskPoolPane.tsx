@@ -25,8 +25,7 @@ export function TaskPoolPane({ state }: { state: GameState }) {
               <ol className="space-y-0.5">
                 {p.entries.map(e => {
                   const t = byId.get(e.taskId);
-                  const isInactiveForTeam = (s: typeof e.redState) => s === 'DISABLED' || s === 'SCORED';
-                  const bothDisabled = isInactiveForTeam(e.redState) && isInactiveForTeam(e.greenState);
+                  const bothDisabled = e.redState === 'DISABLED' && e.greenState === 'DISABLED';
                   const isDividerRow = e.index === dividerAt && dividerAt >= 0;
                   return (
                     <li key={e.taskId}>
