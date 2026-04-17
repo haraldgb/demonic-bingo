@@ -3,10 +3,11 @@ import type { GameState, PoolState } from '../types';
 function Dot({ state, color }: { state: PoolState; color: 'red' | 'green' }) {
   const c = color === 'red' ? 'text-red-400' : 'text-emerald-400';
   const teamLabel = color === 'red' ? 'Red' : 'Green';
-  if (state === 'ACTIVE')    return <span className={c} title={`${teamLabel}: active on the board`}>●</span>;
-  if (state === 'COMPLETED') return <span className={c} title={`${teamLabel}: completed`}>✓</span>;
-  if (state === 'DISABLED')  return <span className={`${c} line-through`} title={`${teamLabel}: disabled (not in play)`}>⊘</span>;
-  return <span className="opacity-0" title={`${teamLabel}: not yet in play`}>·</span>;
+  if (state === 'ACTIVE')    return <span className={`${c} cursor-default`} title={`${teamLabel}: active on the board`}>●</span>;
+  if (state === 'COMPLETED') return <span className={`${c} cursor-default`} title={`${teamLabel}: completed`}>✓</span>;
+  if (state === 'SCORED')    return <span className={`${c} cursor-default`} title={`${teamLabel}: scored (part of a winning line)`}>🔒</span>;
+  if (state === 'DISABLED')  return <span className={`${c} cursor-default`} title={`${teamLabel}: skipped (not in play)`}>↪</span>;
+  return <span className="cursor-default opacity-0" title={`${teamLabel}: not yet in play`}>·</span>;
 }
 
 export function TaskPoolPane({ state }: { state: GameState }) {
@@ -24,7 +25,8 @@ export function TaskPoolPane({ state }: { state: GameState }) {
               <ol className="space-y-0.5">
                 {p.entries.map(e => {
                   const t = byId.get(e.taskId);
-                  const bothDisabled = e.redState === 'DISABLED' && e.greenState === 'DISABLED';
+                  const isInactiveForTeam = (s: typeof e.redState) => s === 'DISABLED' || s === 'SCORED';
+                  const bothDisabled = isInactiveForTeam(e.redState) && isInactiveForTeam(e.greenState);
                   const isDividerRow = e.index === dividerAt && dividerAt >= 0;
                   return (
                     <li key={e.taskId}>

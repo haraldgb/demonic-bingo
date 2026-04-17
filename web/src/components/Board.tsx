@@ -3,13 +3,14 @@ import type { Board as BoardT, GameState, ProfileId } from '../types';
 import { api } from '../api/client';
 import { useUI } from '../state/ui';
 
-const STATE_CLS = {
+const STATE_CLS: Record<import('../types').CellState, string> = {
   ACTIVE:    'bg-neutral-800 hover:bg-neutral-700',
   COMPLETED: 'bg-green-700/80 text-white',
   DISABLED:  'bg-neutral-700/40 text-neutral-500 line-through cursor-not-allowed',
-} as const;
+  SCORED:    'bg-neutral-700/40 text-neutral-500 cursor-not-allowed',
+};
 
-function ConfirmDisable({
+function ConfirmSkip({
   taskName,
   onConfirm,
   onCancel,
@@ -22,7 +23,7 @@ function ConfirmDisable({
     <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60">
       <div className="w-80 rounded-xl bg-neutral-900 p-6 ring-1 ring-neutral-700 shadow-xl">
         <p className="mb-4 text-sm font-semibold">
-          Disable &ldquo;{taskName}&rdquo;?
+          Skip &ldquo;{taskName}&rdquo;?
         </p>
         <div className="flex justify-end gap-2">
           <button
@@ -61,7 +62,7 @@ export function Board({
   ring?: boolean;
 }) {
   const setDisableMode = useUI(s => s.setDisableMode);
-  const [pendingDisable, setPendingDisable] = useState<{ cellIndex: number; taskName: string } | null>(null);
+  const [pendingSkip, setPendingSkip] = useState<{ cellIndex: number; taskName: string } | null>(null);
 
   const byId = new Map(state.tasks.map(t => [t.id, t]));
 
@@ -74,33 +75,33 @@ export function Board({
 
   const handleCellClick = async (cellIndex: number, cellState: string, taskId: number) => {
     if (mode === 'disable') {
-      if (cellState === 'DISABLED') return;
+      if (cellState === 'DISABLED' || cellState === 'SCORED') return;
       const task = byId.get(taskId);
-      setPendingDisable({ cellIndex, taskName: task?.name ?? `#${taskId}` });
+      setPendingSkip({ cellIndex, taskName: task?.name ?? `#${taskId}` });
       return;
     }
-    if (!canAct || cellState === 'DISABLED') return;
+    if (!canAct || cellState === 'DISABLED' || cellState === 'SCORED') return;
     await api.progress(profileId, taskId, cellState !== 'COMPLETED');
   };
 
-  const confirmDisable = async () => {
-    if (!pendingDisable) return;
-    await api.disableCell(profileId, board.tier, pendingDisable.cellIndex);
+  const confirmSkip = async () => {
+    if (!pendingSkip) return;
+    await api.disableCell(profileId, board.tier, pendingSkip.cellIndex);
     setDisableMode(null);
-    setPendingDisable(null);
+    setPendingSkip(null);
   };
 
-  const cancelDisable = () => {
-    setPendingDisable(null);
+  const cancelSkip = () => {
+    setPendingSkip(null);
   };
 
   return (
     <>
-      {pendingDisable && (
-        <ConfirmDisable
-          taskName={pendingDisable.taskName}
-          onConfirm={confirmDisable}
-          onCancel={cancelDisable}
+      {pendingSkip && (
+        <ConfirmSkip
+          taskName={pendingSkip.taskName}
+          onConfirm={confirmSkip}
+          onCancel={cancelSkip}
         />
       )}
       <div
@@ -109,13 +110,13 @@ export function Board({
       >
         {board.cells.map((cell, i) => {
           const task = byId.get(cell.taskId);
-          const isDisabledCell = cell.state === 'DISABLED';
+          const isLocked = cell.state === 'DISABLED' || cell.state === 'SCORED';
 
           let clickable: boolean;
           if (mode === 'disable') {
-            clickable = !isDisabledCell;
+            clickable = !isLocked;
           } else {
-            clickable = canAct && !isDisabledCell;
+            clickable = canAct && !isLocked;
           }
 
           const ps = poolStates.get(cell.taskId);
@@ -124,25 +125,35 @@ export function Board({
             ? 'bg-sky-700/80 text-white'
             : STATE_CLS[cell.state];
 
+          const overlayIcon =
+            cell.state === 'SCORED'   ? '🔒' :
+            cell.state === 'DISABLED' ? '↪'  : null;
+          const overlayTitle =
+            cell.state === 'SCORED'   ? 'Scored — completed as part of a winning line' :
+            cell.state === 'DISABLED' ? 'Skipped — not in play' : undefined;
+
           return (
             <button
               key={`${board.team}-${board.tier}-${i}`}
               onClick={() => void handleCellClick(i, cell.state, cell.taskId)}
               disabled={!clickable}
-              title={task?.description || `Task #${cell.taskId}`}
-              className={`h-24 rounded-md p-1 text-[11px] leading-tight ring-1 ring-black/20 transition-colors ${
+              title={overlayTitle ?? task?.description ?? `Task #${cell.taskId}`}
+              className={`relative h-24 rounded-md p-1 text-[11px] leading-tight ring-1 ring-black/20 transition-colors ${
                 stateCls
               } ${
-                mode === 'disable' && !isDisabledCell
+                mode === 'disable' && !isLocked
                   ? 'cursor-pointer hover:ring-2 hover:ring-amber-400'
                   : ''
               } ${
-                mode === 'toggle' && !canAct && !isDisabledCell
+                mode === 'toggle' && !canAct && !isLocked
                   ? 'cursor-not-allowed opacity-80'
                   : ''
               }`}
             >
               <div className="line-clamp-4">{task?.name ?? `#${cell.taskId}`}</div>
+              {overlayIcon && (
+                <span className="pointer-events-none absolute right-1 top-1 text-sm">{overlayIcon}</span>
+              )}
             </button>
           );
         })}

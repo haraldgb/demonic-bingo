@@ -1,8 +1,8 @@
 export type ProfileId = 'P1' | 'P2' | 'P3' | 'P4';
 export type Team      = 'RED' | 'GREEN';
 export type Tier      = 'EASY' | 'MEDIUM';
-export type CellState = 'ACTIVE' | 'COMPLETED' | 'DISABLED';
-export type PoolState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'INACTIVE';
+export type CellState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'SCORED';
+export type PoolState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'SCORED' | 'INACTIVE';
 
 export interface ProfileCompleted { easy: number; medium: number; }
 export interface Profile {

@@ -135,7 +135,7 @@ export function TeamSection({
           </button>
 
           {isThisTierTarget ? (
-            /* cancel disable mode inline */
+            /* cancel skip mode inline */
             <button
               className="rounded bg-amber-700 px-2 py-1 text-xs transition-colors hover:bg-amber-600 active:scale-[.98]"
               onClick={() => setDisableMode(null)}
@@ -144,20 +144,20 @@ export function TeamSection({
             </button>
           ) : (
             <button
-              title="Choose a task to disable. It will not be in play for the rest of the game, and the first inactive task from the task pool will be put in its place"
+              title="Choose a task to skip. It will not be in play for the rest of the game, and the first inactive task from the task pool will be put in its place"
               className="rounded bg-neutral-800 px-2 py-1 text-xs transition-colors hover:bg-neutral-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
               disabled={disabled || board.disablesUsed >= 1}
               onClick={() => setDisableMode({ team, tier })}
             >
-              Disable task
+              Skip task
             </button>
           )}
         </div>
 
-        {/* floating pick label when this tier is in disable mode */}
+        {/* floating pick label when this tier is in skip mode */}
         {isThisTierTarget && (
           <div className="mb-2 rounded bg-amber-900/60 px-2 py-1 text-xs text-amber-300 ring-1 ring-amber-700">
-            Click a task to disable it
+            Click a task to skip it
           </div>
         )}
 
