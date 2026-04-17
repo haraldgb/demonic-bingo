@@ -224,16 +224,12 @@ export async function buildGameState(): Promise<GameState> {
         return { taskId: p.taskId, index: p.orderIdx, redState, greenState };
       });
 
-    // divider: max orderIdx where state is ACTIVE or COMPLETED; -1 if none
+    // divider: max orderIdx where state is ACTIVE; -1 if none
     let redDivider   = -1;
     let greenDivider = -1;
     for (const e of entries) {
-      if (e.redState   === 'ACTIVE' || e.redState   === 'COMPLETED') {
-        if (e.index > redDivider)   redDivider   = e.index;
-      }
-      if (e.greenState === 'ACTIVE' || e.greenState === 'COMPLETED') {
-        if (e.index > greenDivider) greenDivider = e.index;
-      }
+      if (e.redState   === 'ACTIVE' && e.index > redDivider)   redDivider   = e.index;
+      if (e.greenState === 'ACTIVE' && e.index > greenDivider) greenDivider = e.index;
     }
 
     return {
