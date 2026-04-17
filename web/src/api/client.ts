@@ -1,4 +1,4 @@
-import type { ProfileId, Tier, Team, AvatarSlug } from '../types';
+import type { ProfileId, Tier, Team, AvatarSlug, DrunkStateOverride } from '../types';
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   const r = await fetch(path, {
@@ -27,4 +27,10 @@ export const api = {
   adminReroll:      (team: Team, tier: Tier) => post('/api/admin/reroll-board', { team, tier }),
   adminToggle:      (profileId: ProfileId, taskId: number) => post('/api/admin/toggle-task', { profileId, taskId }),
   adminSetAvatar:   (profileId: ProfileId, avatarSlug: AvatarSlug | null) => post('/api/admin/set-avatar', { profileId, avatarSlug }),
+
+  drinkUnits: (profileId: ProfileId, delta: 1 | -1) =>
+    post<{ ok: true; drinkUnits: number }>('/api/drink-units', { profileId, delta }),
+
+  adminSetDrinkStateOverride: (profileId: ProfileId, state: DrunkStateOverride) =>
+    post('/api/admin/set-drink-state-override', { profileId, state }),
 };
