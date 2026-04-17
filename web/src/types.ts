@@ -1,6 +1,7 @@
-export type ProfileId = 'P1' | 'P2' | 'P3' | 'P4';
-export type Team      = 'RED' | 'GREEN';
-export type Tier      = 'EASY' | 'MEDIUM';
+export type ProfileId  = 'P1' | 'P2' | 'P3' | 'P4';
+export type Team       = 'RED' | 'GREEN';
+export type Tier       = 'EASY' | 'MEDIUM';
+export type AvatarSlug = 'lukas' | 'harald' | 'fredrik' | 'oyvind';
 export type CellState = 'ACTIVE' | 'COMPLETED' | 'DISABLED';
 export type PoolState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'INACTIVE';
 
@@ -8,6 +9,7 @@ export interface ProfileCompleted { easy: number; medium: number; }
 export interface Profile {
   id: ProfileId; team: Team; displayName: string;
   totalLevel?: number; combatLevel?: number; rsn?: string;
+  avatarSlug?: AvatarSlug | null;
   completed: ProfileCompleted;
 }
 export interface Score   { team: Team; easyPoints: number; mediumPoints: number; total: number; }
