@@ -3,6 +3,7 @@ import type { GameState, Team, Profile, Tier } from '../types';
 import { Board } from './Board';
 import { api } from '../api/client';
 import { useUI } from '../state/ui';
+import { PixelAvatar } from '../avatars/PixelAvatar';
 
 // ── Tier badge ────────────────────────────────────────────────────────────────
 
@@ -22,16 +23,13 @@ function TierBadge({ tier }: { tier: 'easy' | 'medium' }) {
 
 function Avatar({ profile, team }: { profile: Profile; team: Team }) {
   const ringColor = team === 'RED' ? 'ring-red-500' : 'ring-emerald-500';
-  const initial = (profile.rsn?.[0] ?? profile.displayName[0] ?? '?').toUpperCase();
   const label = profile.rsn ?? profile.displayName;
 
   return (
     <div className="group relative">
-      {/* circle avatar */}
-      <div
-        className={`flex h-12 w-12 cursor-default items-center justify-center rounded-full bg-neutral-700 text-sm font-bold ring-2 transition-transform hover:scale-105 ${ringColor}`}
-      >
-        {initial}
+      {/* pixel avatar */}
+      <div className={`h-12 rounded-md ring-2 transition-transform hover:scale-105 ${ringColor} flex items-center justify-center bg-neutral-800 overflow-hidden`}>
+        <PixelAvatar slug={profile.avatarSlug ?? null} team={team} size={48} />
       </div>
 
       {/* callout — shown on group-hover */}
