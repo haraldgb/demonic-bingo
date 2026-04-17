@@ -1,5 +1,6 @@
 import type { Profile, Team } from '../types';
 import { PixelAvatar } from '../avatars/PixelAvatar';
+import { effectiveDrunkState } from '../avatars/drunk';
 
 function TierBadge({ tier }: { tier: 'easy' | 'medium' }) {
   const bg = tier === 'easy' ? 'bg-blue-500' : 'bg-emerald-500';
@@ -27,6 +28,7 @@ export function ProfileAvatar({
   const label = profile.rsn ?? profile.displayName;
   const ringColor = team === 'RED' ? 'ring-red-500' : 'ring-emerald-500';
   const units = profile.drinkUnits;
+  const state = effectiveDrunkState(profile.drinkUnits, profile.drinkStateOverride);
 
   return (
     <div className="group relative">
@@ -35,6 +37,7 @@ export function ProfileAvatar({
           slug={profile.avatarSlug ?? null}
           team={team}
           size={size}
+          state={state}
           className="cursor-default transition-transform hover:scale-105"
         />
       </div>
