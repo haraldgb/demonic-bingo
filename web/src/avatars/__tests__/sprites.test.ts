@@ -3,7 +3,7 @@ import { palette } from '../palette';
 import { AVATAR_SLUGS, sprites, neutralSprite } from '../index';
 
 describe('sprite palette indices', () => {
-  const all = [neutralSprite, ...AVATAR_SLUGS.map(s => sprites[s]!)];
+  const all = [neutralSprite, ...AVATAR_SLUGS.flatMap(s => Object.values(sprites[s]!))];
 
   it('each frame has length w*h and all indices are in palette range', () => {
     for (const sprite of all) {

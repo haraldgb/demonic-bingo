@@ -2,11 +2,13 @@ import { useEffect, useRef } from 'react';
 import type { Team } from '../types';
 import { palette } from './palette';
 import { sprites, neutralSprite, type AvatarSlug } from './index';
+import type { EffectiveDrunkState } from './drunk';
 
 export interface PixelAvatarProps {
   slug: AvatarSlug | null;
   size: number;           // rendered height in CSS pixels
   team?: Team;            // tints the neutral fallback when slug is null
+  state?: EffectiveDrunkState;  // defaults to 'sober'
   frameMs?: number;       // animation frame interval
   className?: string;
 }
@@ -30,10 +32,12 @@ export function PixelAvatar({
   slug,
   size,
   team,
+  state = 'sober',
   frameMs = 500,
   className,
 }: PixelAvatarProps) {
-  const sprite = slug === null ? neutralSprite : sprites[slug]!;
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const sprite = slug === null ? neutralSprite : sprites[slug]![state]!;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const frameIdxRef = useRef(0);
 
