@@ -15,6 +15,13 @@
       "when": 1776421383953,
       "tag": "0001_worried_tana_nile",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776428331245,
+      "tag": "0002_dapper_lester",
+      "breakpoints": true
     }
   ]
 }
