@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { GameState, ProfileId, Team, Tier } from '../types';
 import { api } from '../api/client';
+import { AVATAR_SLUGS, type AvatarSlug } from '../avatars';
 
 export function TestGui({ state, onClose }: { state: GameState; onClose: () => void }) {
   const [profileId, setProfileId] = useState<ProfileId>('P1');
   const [q, setQ] = useState('');
+  const [avatarOpen, setAvatarOpen] = useState(false);
 
   const selectedProfile = state.profiles.find(p => p.id === profileId);
   const team = (selectedProfile?.team ?? 'RED') as Team;
@@ -47,6 +49,44 @@ export function TestGui({ state, onClose }: { state: GameState; onClose: () => v
           >
             Close
           </button>
+        </div>
+
+        {/* Avatar mapping (collapsible) */}
+        <div className="mb-3 rounded bg-neutral-800/60 ring-1 ring-neutral-700">
+          <button
+            onClick={() => setAvatarOpen(v => !v)}
+            className="flex w-full items-center justify-between px-3 py-2 text-sm font-semibold"
+          >
+            <span>{avatarOpen ? '▾' : '▸'} Avatar mapping</span>
+            <span className="text-xs opacity-60">which sprite shows for each profile</span>
+          </button>
+          {avatarOpen && (
+            <div className="space-y-1 border-t border-neutral-700 p-3">
+              {state.profiles.map(p => (
+                <div key={p.id} className="flex items-center justify-between gap-3 text-sm">
+                  <span>
+                    <span className="opacity-60">{p.id}</span>{' '}
+                    <span className="font-medium">{p.displayName}</span>{' '}
+                    <span className="opacity-60">({p.team})</span>
+                  </span>
+                  <select
+                    value={p.avatarSlug ?? ''}
+                    onChange={e => {
+                      const v = e.target.value;
+                      const slug: AvatarSlug | null = v === '' ? null : (v as AvatarSlug);
+                      void api.adminSetAvatar(p.id, slug);
+                    }}
+                    className="rounded bg-neutral-900 px-2 py-1 text-sm ring-1 ring-neutral-700"
+                  >
+                    <option value="">— (none)</option>
+                    {AVATAR_SLUGS.map(s => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="mb-3 flex gap-2">
