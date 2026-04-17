@@ -1,5 +1,6 @@
 import type { GameState, ProfileId } from "../types";
 import { useProfile } from "../state/profile";
+import { PixelAvatar } from "../avatars/PixelAvatar";
 
 export function ProfilePicker({ state }: { state: GameState }) {
   const setProfile = useProfile((s) => s.setProfile);
@@ -28,13 +29,14 @@ export function ProfilePicker({ state }: { state: GameState }) {
             <button
               key={p.id}
               onClick={() => setProfile(p.id as ProfileId)}
-              className={`rounded-xl px-6 py-8 text-lg font-semibold ring-1 transition hover:scale-105 ${
+              className={`flex flex-col items-center rounded-xl px-6 py-6 text-lg font-semibold ring-1 transition hover:scale-105 ${
                 p.team === "RED"
                   ? "bg-red-900/60 ring-red-700"
                   : "bg-emerald-900/60 ring-emerald-700"
               }`}
             >
-              {p.displayName}
+              <PixelAvatar slug={p.avatarSlug ?? null} team={p.team} size={160} />
+              <div className="mt-2">{p.displayName}</div>
               <div className="mt-1 text-sm opacity-70">Team {p.team}</div>
             </button>
           ))}
