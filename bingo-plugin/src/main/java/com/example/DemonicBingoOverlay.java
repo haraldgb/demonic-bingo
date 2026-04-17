@@ -40,7 +40,7 @@ public class DemonicBingoOverlay extends OverlayPanel {
             String dM = fmtDistance(distance(s, team, "MEDIUM"));
             Color c = team.equals("RED") ? RED : GREEN;
             panelComponent.getChildren().add(LineComponent.builder()
-                .left(team + " " + total + "pts")
+                .left(total + "pts")
                 .leftColor(c)
                 .right("E:" + dE + " M:" + dM)
                 .rightColor(Color.WHITE)
