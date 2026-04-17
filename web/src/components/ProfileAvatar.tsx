@@ -43,7 +43,7 @@ export function ProfileAvatar({
       </div>
 
       {units > 0 && (
-        <div className="pointer-events-none absolute left-full top-0 z-10 ml-1 flex flex-col items-center gap-0.5 rounded-full bg-neutral-900/90 px-1 py-1 text-xs font-bold text-white ring-1 ring-neutral-700">
+        <div className="pointer-events-none absolute -right-1 -top-1 z-10 flex flex-col items-center gap-0.5 rounded-full bg-neutral-900/90 px-1 py-1 text-xs font-bold text-white ring-1 ring-neutral-700">
           <span className="leading-none">{units}</span>
           <img
             src="https://oldschool.runescape.wiki/images/Wizard%27s_mind_bomb.png"
