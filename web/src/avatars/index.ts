@@ -15,6 +15,9 @@ import { fredrikTipsySprite } from './sprites/fredrik_tipsy';
 import { fredrikDrunkSprite } from './sprites/fredrik_drunk';
 import { fredrikBlastedSprite } from './sprites/fredrik_blasted';
 import { oyvindSprite } from './sprites/oyvind';
+import { oyvindTipsySprite } from './sprites/oyvind_tipsy';
+import { oyvindDrunkSprite } from './sprites/oyvind_drunk';
+import { oyvindBlastedSprite } from './sprites/oyvind_blasted';
 
 export const AVATAR_SLUGS = ['lukas', 'harald', 'fredrik', 'oyvind'] as const;
 export type AvatarSlug = typeof AVATAR_SLUGS[number];
@@ -47,7 +50,13 @@ export const sprites: Record<AvatarSlug, SpriteSet> = {
     blasted:  fredrikBlastedSprite,
     sleeping: fredrikBlastedSprite,
   },
-  oyvind:   same(oyvindSprite),
+  oyvind: {
+    sober:    oyvindSprite,
+    tipsy:    oyvindTipsySprite,
+    drunk:    oyvindDrunkSprite,
+    blasted:  oyvindBlastedSprite,
+    sleeping: oyvindBlastedSprite,
+  },
 };
 
 export { neutralSprite };
