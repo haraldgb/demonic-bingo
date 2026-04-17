@@ -24,7 +24,7 @@ export function ProfilePicker({ state }: { state: GameState }) {
         <h1 className="text-3xl font-bold text-red-500">Pick your profile</h1>
         {/* <p className="mt-2 text-neutral-400">Pick your profile</p> */}
         <div className="mt-6 grid grid-cols-2 gap-4">
-          {state.profiles.map((p) => (
+          {[...state.profiles].sort((a, b) => a.id.localeCompare(b.id)).map((p) => (
             <button
               key={p.id}
               onClick={() => setProfile(p.id as ProfileId)}

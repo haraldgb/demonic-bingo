@@ -78,7 +78,10 @@ export function TeamSection({
   const med  = state.boards.find(b => b.team === team && b.tier === 'MEDIUM');
   const canAct = myProfile.team === team;
 
-  const teamProfiles = state.profiles.filter(p => p.team === team);
+  const teamProfiles = state.profiles
+    .filter(p => p.team === team)
+    .slice()
+    .sort((a, b) => a.id.localeCompare(b.id));
 
   const color = team === 'RED'
     ? 'border-red-800 bg-red-950/40'
