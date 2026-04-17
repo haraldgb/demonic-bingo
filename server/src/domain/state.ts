@@ -96,6 +96,7 @@ export interface GameState {
   profiles: {
     id: ProfileId; team: TeamVal; displayName: string;
     totalLevel?: number; combatLevel?: number; rsn?: string;
+    avatarSlug?: string | null;
     completed: { easy: number; medium: number };
   }[];
   scores:   { team: TeamVal; easyPoints: number; mediumPoints: number; total: number }[];
@@ -274,6 +275,7 @@ export async function buildGameState(): Promise<GameState> {
       totalLevel:  p.totalLevel  ?? undefined,
       combatLevel: p.combatLevel ?? undefined,
       rsn:         p.rsn         ?? undefined,
+      avatarSlug:  p.avatarSlug  ?? null,
       completed:   completedMap.get(p.id) ?? { easy: 0, medium: 0 },
     })),
     scores,
