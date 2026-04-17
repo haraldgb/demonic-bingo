@@ -26,6 +26,7 @@ export function ProfileAvatar({
 }) {
   const label = profile.rsn ?? profile.displayName;
   const ringColor = team === 'RED' ? 'ring-red-500' : 'ring-emerald-500';
+  const units = profile.drinkUnits;
 
   return (
     <div className="group relative">
@@ -37,6 +38,17 @@ export function ProfileAvatar({
           className="cursor-default transition-transform hover:scale-105"
         />
       </div>
+
+      {units > 0 && (
+        <div className="pointer-events-none absolute -right-1 -top-1 z-10 flex items-center gap-0.5 rounded-full bg-neutral-900/90 px-1.5 py-0.5 text-xs font-bold text-white ring-1 ring-neutral-700">
+          <img
+            src="https://oldschool.runescape.wiki/images/Wizard%27s_mind_bomb.png"
+            alt="units"
+            className="h-4 w-4"
+          />
+          <span>{units}</span>
+        </div>
+      )}
 
       {/* callout — shown on group-hover */}
       <div className="pointer-events-none absolute left-1/2 top-full z-20 w-48 -translate-x-1/2 rounded-lg bg-neutral-800 p-3 text-xs shadow-xl ring-1 ring-neutral-700 opacity-0 transition-opacity group-hover:opacity-100">
