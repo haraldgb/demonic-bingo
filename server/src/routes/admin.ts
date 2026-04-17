@@ -12,6 +12,10 @@ const Tier       = z.enum(['EASY', 'MEDIUM']);
 const Team       = z.enum(['RED', 'GREEN']);
 const Profile    = z.enum(['P1', 'P2', 'P3', 'P4']);
 const AvatarSlug = z.enum(['lukas', 'harald', 'fredrik', 'oyvind']);
+const DrinkStateOverride = z.union([
+  z.null(),
+  z.enum(['sober', 'tipsy', 'drunk', 'blasted', 'sleeping']),
+]);
 
 async function broadcast() { publish('state', await buildGameState()); }
 
@@ -55,10 +59,16 @@ export async function adminRoutes(app: FastifyInstance) {
   });
 
   app.post('/api/admin/reset-profiles', async () => {
-    await db.update(schema.profiles).set({ totalLevel: null, combatLevel: null, rsn: null });
+    await db.update(schema.profiles).set({
+      totalLevel: null,
+      combatLevel: null,
+      rsn: null,
+      drinkUnits: 0,
+      drinkStateOverride: null,
+    });
     await logEvent({
       actorKind: 'ADMIN', source: 'WEB', type: 'ADMIN_RESET_PROFILES',
-      message: 'Admin reset all profile stats (RSN / levels)',
+      message: 'Admin reset all profile stats (RSN / levels / drinks)',
     });
     await broadcast();
     return { ok: true };
@@ -151,6 +161,30 @@ export async function adminRoutes(app: FastifyInstance) {
       source: 'WEB',
       type: 'PROFILE_AVATAR_CHANGED',
       message: `Admin set ${existing.displayName} avatar to ${body.avatarSlug ?? 'none'}`,
+    });
+    await broadcast();
+    return { ok: true };
+  });
+
+  app.post('/api/admin/set-drink-state-override', async (req, reply) => {
+    const body = z.object({
+      profileId: Profile,
+      state: DrinkStateOverride,
+    }).parse(req.body);
+
+    const [existing] = await db.select().from(schema.profiles).where(eq(schema.profiles.id, body.profileId));
+    if (!existing) return reply.code(404).send({ error: 'unknown profile' });
+
+    await db.update(schema.profiles)
+      .set({ drinkStateOverride: body.state })
+      .where(eq(schema.profiles.id, body.profileId));
+
+    await logEvent({
+      actorKind: 'ADMIN',
+      source: 'WEB',
+      type: 'PROFILE_DRINK_STATE_OVERRIDE',
+      actorProfileId: body.profileId,
+      message: `Admin set ${existing.displayName} drunk state to ${body.state ?? 'auto'}`,
     });
     await broadcast();
     return { ok: true };
