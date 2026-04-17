@@ -3,6 +3,7 @@ import { useProfile } from "./state/profile";
 import { useUI } from "./state/ui";
 import { ProfilePicker } from "./components/ProfilePicker";
 import { ProfileAvatar } from "./components/ProfileAvatar";
+import { DrinkButton } from "./components/DrinkButton";
 import { TeamSection } from "./components/TeamSection";
 import { TaskPoolPane } from "./components/TaskPoolPane";
 import { LogPane } from "./components/LogPane";
@@ -86,8 +87,9 @@ export default function App() {
 
         {/* scores + team avatars — center */}
         <div className="flex flex-1 items-center justify-center gap-4">
-          {/* RED: avatars → score */}
+          {/* RED: drink button (if you're on RED) → avatars → score */}
           <div className="flex items-center gap-2">
+            {myProfile.team === "RED" && <DrinkButton profileId={myProfile.id} />}
             {state.profiles
               .filter((p) => p.team === "RED")
               .map((p) => (
@@ -122,7 +124,7 @@ export default function App() {
               </div>
             ) : null;
           })()}
-          {/* GREEN: score → avatars */}
+          {/* GREEN: score → avatars → drink button (if you're on GREEN) */}
           <div className="flex items-center gap-2">
             {state.profiles
               .filter((p) => p.team === "GREEN")
@@ -135,6 +137,7 @@ export default function App() {
                   isMe={p.id === profileId}
                 />
               ))}
+            {myProfile.team === "GREEN" && <DrinkButton profileId={myProfile.id} />}
           </div>
         </div>
 
