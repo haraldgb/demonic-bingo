@@ -1,6 +1,7 @@
 import type { GameState, ProfileId } from "../types";
 import { useProfile } from "../state/profile";
 import { PixelAvatar } from "../avatars/PixelAvatar";
+import { effectiveDrunkState } from "../avatars/drunk";
 
 export function ProfilePicker({ state }: { state: GameState }) {
   const setProfile = useProfile((s) => s.setProfile);
@@ -35,7 +36,12 @@ export function ProfilePicker({ state }: { state: GameState }) {
                   : "bg-emerald-900/60 ring-emerald-700"
               }`}
             >
-              <PixelAvatar slug={p.avatarSlug ?? null} team={p.team} size={160} />
+              <PixelAvatar
+                slug={p.avatarSlug ?? null}
+                team={p.team}
+                size={160}
+                state={effectiveDrunkState(p.drinkUnits, p.drinkStateOverride)}
+              />
               <div className="mt-2">{p.displayName}</div>
               <div className="mt-1 text-sm opacity-70">Team {p.team}</div>
             </button>

@@ -18,9 +18,11 @@ const MAP: Record<string, number> = {
   'X': 14,
   'W': 13,
   'F': 13,  // foam (white)
-  'A': 6,   // ale (blonde mid — amber)
+  'A': 6,   // ale (amber)
 };
 
+// Tipsy: subtle cheek blush on rows 9–10, small mug held at left side
+// (foam + 1-col ale body directly adjacent to left-arm outer outline at col 3).
 const base = grid([
   '........................',
   '........................',
@@ -42,12 +44,12 @@ const base = grid([
   '.....KHHHHHHHHHHHHK.....',
   '....KHHHHHHHHHHHHHHK....',
   '...KHHKHHhhHHhhHHKHHK...',
-  '...KHHKHHHHHHHHHHKHHKFF.',
-  '...KHHKHHhhHHhhHHKHHKAAK',
-  '...KHHKHHHHHHHHHHKHHKAAK',
-  '...KHHKHHhhHHhhHHKHHKKKK',
   '...KHHKHHHHHHHHHHKHHK...',
   '...KHHKHHhhHHhhHHKHHK...',
+  '..FKHHKHHHHHHHHHHKHHK...',
+  '..AKHHKHHhhHHhhHHKHHK...',
+  '..AKHHKHHHHHHHHHHKHHK...',
+  '..KKHHKHHhhHHhhHHKHHK...',
   '...KSSKHHHHHHHHHHKSSK...',
   '....KKKKKKKKKKKKKKKK....',
   '....KDDDDDDDKDDDDDDDK...',

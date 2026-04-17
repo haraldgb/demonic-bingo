@@ -17,10 +17,13 @@ const MAP: Record<string, number> = {
   'd': 12,
   'X': 14,
   'W': 13,
-  'F': 13,
-  'A': 6,
+  'F': 13,  // foam
+  'A': 6,   // ale
+  'R': 16,  // wine-red stain (unique to drunk state)
 };
 
+// Drunk: heavy cheek shadow, half-lidded eyes, 2-col mug held against left arm,
+// 4 wine-red stains on hoodie at cols 9, 11, 13, 15 spread across the body.
 const base = grid([
   '........................',
   '........................',
@@ -34,7 +37,7 @@ const base = grid([
   '......KSssSSSSssSK......',
   '......KSssSSssssSK......',
   '.......KSSKKKSSSK.......',
-  '........KKSSSSKs........',
+  '........KKSSSsKK........',
   '.........KSSSSK.........',
   '........KHKSSKHK........',
   '.......KHHHSSHHHK.......',
@@ -42,14 +45,14 @@ const base = grid([
   '.....KHHHHHHHHHHHHK.....',
   '....KHHHHHHHHHHHHHHK....',
   '...KHHKHHhhHHhhHHKHHK...',
-  '...KHHKHHHHhhHHHHKHHK...',
-  '...KHHKHHhhhhhhHHKHHK...',
-  '...KHHKHHHHhhHHHHKHHK...',
-  '...KHHKHHhhHHhhhHKHHK...',
-  '...KHHKHHHHHHhhHHKHHKFF.',
-  '...KHHKHHhhHHhhHHKHHKAAK',
-  '...KSSKHHHHHHHHHHKSSKAAK',
-  '....KKKKKKKKKKKKKKKKKKK.',
+  '...KHHKHRHHHHRHHHKHHK...',
+  '...KHHKHHhhHRhhHHKHHK...',
+  '.FFKHHKHHHHHHHHHHKHHK...',
+  '.AAKHHKHHhRHHhhHHKHHK...',
+  '.AAKHHKHHHHHHRHHHKHHK...',
+  '.KKKHHKHHhhHHhhHHKHHK...',
+  '...KSSKHHHHHHHHHHKSSK...',
+  '....KKKKKKKKKKKKKKKK....',
   '....KDDDDDDDKDDDDDDDK...',
   '....KDddDDDDKDDDDddDK...',
   '....KDDDDDDDKDDDDDDDK...',

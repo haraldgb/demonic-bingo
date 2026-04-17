@@ -17,6 +17,7 @@ export const palette = [
   '#ffffff',   // 13 shirt white / shoe sole
   '#2e2e2e',   // 14 shoe black / dark slacks
   '#c9b58a',   // 15 chino tan / cream sweater
+  '#8a1a1a',   // 16 stain (wine red — drunk-state shirt marks, not used by any sober character)
 ] as const;
 
 export type PaletteIndex = number;
