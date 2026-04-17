@@ -55,18 +55,22 @@ public class ScreenFlashOverlay extends Overlay {
         boolean imTheCompleter = myProfile != null && myProfile.equals(fc.profileId);
         boolean imTheTeammate  = myTeam != null && myTeam.equals(fc.team) && !imTheCompleter;
 
+        String completerName = fc.profileId;
+        if (next.profiles != null) {
+            for (BingoState.Profile p : next.profiles) {
+                if (fc.profileId != null && fc.profileId.equals(p.id)) { completerName = p.displayName; break; }
+            }
+        }
+        final String nameForMsg = completerName;
+
         if (imTheCompleter) {
             final String msg = "[Demonic Bingo] You completed \"" + fc.taskName + "\" for team " + fc.team;
             clientThread.invoke(() -> client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", msg, null));
         } else if (imTheTeammate) {
-            String completerName = fc.profileId;
-            if (next.profiles != null) {
-                for (BingoState.Profile p : next.profiles) {
-                    if (fc.profileId != null && fc.profileId.equals(p.id)) { completerName = p.displayName; break; }
-                }
-            }
-            final String nameForMsg = completerName;
             final String msg = "[Demonic Bingo] " + nameForMsg + " completed \"" + fc.taskName + "\" for your team";
+            clientThread.invoke(() -> client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", msg, null));
+        } else {
+            final String msg = "[Demonic Bingo] " + nameForMsg + " completed \"" + fc.taskName + "\" for team " + fc.team;
             clientThread.invoke(() -> client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", msg, null));
         }
     }
