@@ -17,21 +17,26 @@ export function ProfileAvatar({
   profile,
   team,
   size,
+  isMe = false,
 }: {
   profile: Profile;
   team: Team;
   size: number;
+  isMe?: boolean;
 }) {
   const label = profile.rsn ?? profile.displayName;
+  const ringColor = team === 'RED' ? 'ring-red-500' : 'ring-emerald-500';
 
   return (
     <div className="group relative">
-      <PixelAvatar
-        slug={profile.avatarSlug ?? null}
-        team={team}
-        size={size}
-        className="cursor-default transition-transform hover:scale-105"
-      />
+      <div className={isMe ? `rounded-md ring-2 ${ringColor}` : ''}>
+        <PixelAvatar
+          slug={profile.avatarSlug ?? null}
+          team={team}
+          size={size}
+          className="cursor-default transition-transform hover:scale-105"
+        />
+      </div>
 
       {/* callout — shown on group-hover */}
       <div className="pointer-events-none absolute left-1/2 top-full z-20 w-48 -translate-x-1/2 rounded-lg bg-neutral-800 p-3 text-xs shadow-xl ring-1 ring-neutral-700 opacity-0 transition-opacity group-hover:opacity-100">

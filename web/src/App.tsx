@@ -91,7 +91,13 @@ export default function App() {
             {state.profiles
               .filter((p) => p.team === "RED")
               .map((p) => (
-                <ProfileAvatar key={p.id} profile={p} team="RED" size={96} />
+                <ProfileAvatar
+                  key={p.id}
+                  profile={p}
+                  team="RED"
+                  size={96}
+                  isMe={p.id === profileId}
+                />
               ))}
           </div>
           {(() => {
@@ -121,7 +127,13 @@ export default function App() {
             {state.profiles
               .filter((p) => p.team === "GREEN")
               .map((p) => (
-                <ProfileAvatar key={p.id} profile={p} team="GREEN" size={96} />
+                <ProfileAvatar
+                  key={p.id}
+                  profile={p}
+                  team="GREEN"
+                  size={96}
+                  isMe={p.id === profileId}
+                />
               ))}
           </div>
         </div>
