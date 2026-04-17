@@ -2,10 +2,11 @@ import type { GameState, PoolState } from '../types';
 
 function Dot({ state, color }: { state: PoolState; color: 'red' | 'green' }) {
   const c = color === 'red' ? 'text-red-400' : 'text-emerald-400';
-  if (state === 'ACTIVE')    return <span className={c}>●</span>;
-  if (state === 'COMPLETED') return <span className={c}>✓</span>;
-  if (state === 'DISABLED')  return <span className={`${c} line-through`}>⊘</span>;
-  return <span className="opacity-0">·</span>;
+  const teamLabel = color === 'red' ? 'Red' : 'Green';
+  if (state === 'ACTIVE')    return <span className={c} title={`${teamLabel}: active on the board`}>●</span>;
+  if (state === 'COMPLETED') return <span className={c} title={`${teamLabel}: completed`}>✓</span>;
+  if (state === 'DISABLED')  return <span className={`${c} line-through`} title={`${teamLabel}: disabled (not in play)`}>⊘</span>;
+  return <span className="opacity-0" title={`${teamLabel}: not yet in play`}>·</span>;
 }
 
 export function TaskPoolPane({ state }: { state: GameState }) {
