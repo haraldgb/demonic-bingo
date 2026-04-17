@@ -2,6 +2,8 @@ import { useGameState } from "./api/useGameState";
 import { useProfile } from "./state/profile";
 import { useUI } from "./state/ui";
 import { ProfilePicker } from "./components/ProfilePicker";
+import { ProfileAvatar } from "./components/ProfileAvatar";
+import { DrinkButton } from "./components/DrinkButton";
 import { TeamSection } from "./components/TeamSection";
 import { TaskPoolPane } from "./components/TaskPoolPane";
 import { LogPane } from "./components/LogPane";
@@ -83,23 +85,60 @@ export default function App() {
           />
         </div>
 
-        {/* scores — center */}
-        <div className="flex flex-1 items-center justify-center gap-6">
-          {state.scores.map((s) => (
-            <div
-              key={s.team}
-              className={`rounded-lg px-5 py-2 text-center ${
-                s.team === "RED"
-                  ? "bg-red-950 ring-1 ring-red-800"
-                  : "bg-emerald-950 ring-1 ring-emerald-800"
-              }`}
-            >
-              <div className="text-4xl font-bold leading-none">{s.total}</div>
-              <div className="mt-0.5 text-xs opacity-60">
-                E-{s.easyPoints} · M-{s.mediumPoints}
+        {/* scores + team avatars — center */}
+        <div className="flex flex-1 items-center justify-center gap-4">
+          {/* RED: drink button (if you're on RED) → avatars → score */}
+          <div className="flex items-center gap-2">
+            {myProfile.team === "RED" && <DrinkButton profileId={myProfile.id} />}
+            {state.profiles
+              .filter((p) => p.team === "RED")
+              .map((p) => (
+                <ProfileAvatar
+                  key={p.id}
+                  profile={p}
+                  team="RED"
+                  size={96}
+                  isMe={p.id === profileId}
+                />
+              ))}
+          </div>
+          {(() => {
+            const red = state.scores.find((s) => s.team === "RED");
+            return red ? (
+              <div className="rounded-lg bg-red-950 px-5 py-2 text-center ring-1 ring-red-800">
+                <div className="text-4xl font-bold leading-none">{red.total}</div>
+                <div className="mt-0.5 text-xs opacity-60">
+                  E-{red.easyPoints} · M-{red.mediumPoints}
+                </div>
               </div>
-            </div>
-          ))}
+            ) : null;
+          })()}
+          {(() => {
+            const green = state.scores.find((s) => s.team === "GREEN");
+            return green ? (
+              <div className="rounded-lg bg-emerald-950 px-5 py-2 text-center ring-1 ring-emerald-800">
+                <div className="text-4xl font-bold leading-none">{green.total}</div>
+                <div className="mt-0.5 text-xs opacity-60">
+                  E-{green.easyPoints} · M-{green.mediumPoints}
+                </div>
+              </div>
+            ) : null;
+          })()}
+          {/* GREEN: score → avatars → drink button (if you're on GREEN) */}
+          <div className="flex items-center gap-2">
+            {state.profiles
+              .filter((p) => p.team === "GREEN")
+              .map((p) => (
+                <ProfileAvatar
+                  key={p.id}
+                  profile={p}
+                  team="GREEN"
+                  size={96}
+                  isMe={p.id === profileId}
+                />
+              ))}
+            {myProfile.team === "GREEN" && <DrinkButton profileId={myProfile.id} />}
+          </div>
         </div>
 
         {/* right controls */}

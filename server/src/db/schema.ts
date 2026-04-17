@@ -27,6 +27,9 @@ export const profiles = pgTable('profiles', {
   totalLevel:  integer('total_level'),
   combatLevel: integer('combat_level'),
   rsn:         text('rsn'),
+  avatarSlug:  text('avatar_slug'),
+  drinkUnits:         integer('drink_units').notNull().default(0),
+  drinkStateOverride: text('drink_state_override'),
 });
 
 export const teamTaskState = pgTable('team_task_state', {

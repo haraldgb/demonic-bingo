@@ -96,6 +96,9 @@ export interface GameState {
   profiles: {
     id: ProfileId; team: TeamVal; displayName: string;
     totalLevel?: number; combatLevel?: number; rsn?: string;
+    avatarSlug?: string | null;
+    drinkUnits?: number;
+    drinkStateOverride?: string | null;
     completed: { easy: number; medium: number };
   }[];
   scores:   { team: TeamVal; easyPoints: number; mediumPoints: number; total: number }[];
@@ -271,7 +274,10 @@ export async function buildGameState(): Promise<GameState> {
       totalLevel:  p.totalLevel  ?? undefined,
       combatLevel: p.combatLevel ?? undefined,
       rsn:         p.rsn         ?? undefined,
-      completed:   completedMap.get(p.id) ?? { easy: 0, medium: 0 },
+      avatarSlug:          p.avatarSlug         ?? null,
+      drinkUnits:          p.drinkUnits,
+      drinkStateOverride:  p.drinkStateOverride  ?? null,
+      completed:           completedMap.get(p.id) ?? { easy: 0, medium: 0 },
     })),
     scores,
     boards,

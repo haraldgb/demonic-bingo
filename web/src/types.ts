@@ -1,13 +1,19 @@
-export type ProfileId = 'P1' | 'P2' | 'P3' | 'P4';
-export type Team      = 'RED' | 'GREEN';
-export type Tier      = 'EASY' | 'MEDIUM';
+export type ProfileId  = 'P1' | 'P2' | 'P3' | 'P4';
+export type Team       = 'RED' | 'GREEN';
+export type Tier       = 'EASY' | 'MEDIUM';
+export type AvatarSlug = 'lukas' | 'harald' | 'fredrik' | 'oyvind';
 export type CellState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'SCORED';
 export type PoolState = 'ACTIVE' | 'COMPLETED' | 'DISABLED' | 'SCORED' | 'INACTIVE';
+export type DrunkState = 'sober' | 'tipsy' | 'drunk' | 'blasted';
+export type DrunkStateOverride = DrunkState | 'sleeping' | null;
 
 export interface ProfileCompleted { easy: number; medium: number; }
 export interface Profile {
   id: ProfileId; team: Team; displayName: string;
   totalLevel?: number; combatLevel?: number; rsn?: string;
+  avatarSlug?: AvatarSlug | null;
+  drinkUnits: number;
+  drinkStateOverride?: DrunkStateOverride;
   completed: ProfileCompleted;
 }
 export interface Score   { team: Team; easyPoints: number; mediumPoints: number; total: number; }
