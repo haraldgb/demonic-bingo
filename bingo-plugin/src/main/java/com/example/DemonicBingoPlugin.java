@@ -39,7 +39,7 @@ public class DemonicBingoPlugin extends Plugin {
         overlayManager.add(flashOverlay);
         pollHandle = executor.scheduleAtFixedRate(this::poll, 0, 1500, TimeUnit.MILLISECONDS);
         heartbeatHandle = executor.scheduleAtFixedRate(this::heartbeat, 5, 30, TimeUnit.SECONDS);
-        log.info("Demonic Bingo started (profile={}, url={})", config.profileId(), config.serverUrl());
+        log.info("Demonic Bingo started (profile={}, url={})", config.profileId().name(), config.serverUrl());
     }
 
     @Override protected void shutDown() {
@@ -56,8 +56,8 @@ public class DemonicBingoPlugin extends Plugin {
             BingoState prev = latestState;
             latestState = next;
             varbits.rebuild(next);
-            overlay.update(next, config.profileId());
-            flashOverlay.onStateUpdate(prev, next, config.profileId(), client);
+            overlay.update(next, config.profileId().name());
+            flashOverlay.onStateUpdate(prev, next, config.profileId().name(), client);
         } catch (IOException e) {
             log.debug("poll failed", e);
         } catch (Exception e) {

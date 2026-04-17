@@ -11,7 +11,7 @@ public interface DemonicBingoConfig extends Config {
         description = "Which player profile this client reports for",
         position = 1
     )
-    default String profileId() { return "P1"; }
+    default ProfileOption profileId() { return ProfileOption.P1; }
 
     @ConfigItem(
         keyName = "serverUrl", name = "Server URL",
@@ -19,4 +19,11 @@ public interface DemonicBingoConfig extends Config {
         position = 2
     )
     default String serverUrl() { return "http://localhost:8787"; }
+
+    @ConfigItem(
+        keyName = "registerProfile", name = "Register as profile",
+        description = "Push current RSN, levels, and all completed tasks to the server for this profile. Overwrites.",
+        position = 3
+    )
+    default boolean registerProfile() { return false; }
 }

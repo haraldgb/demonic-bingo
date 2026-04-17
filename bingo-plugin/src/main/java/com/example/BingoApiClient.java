@@ -27,7 +27,7 @@ import java.io.IOException;
     }
 
     public void reportCompleted(int taskId) {
-        String body = gson.toJson(new ProgressBody(config.profileId(), taskId, true, "PLUGIN"));
+        String body = gson.toJson(new ProgressBody(config.profileId().name(), taskId, true, "PLUGIN"));
         Request req = new Request.Builder()
             .url(config.serverUrl() + "/api/progress")
             .post(RequestBody.create(JSON, body))
@@ -40,7 +40,7 @@ import java.io.IOException;
     }
 
     public void reportHeartbeat(Integer totalLevel, Integer combatLevel, String rsn) {
-        Heartbeat payload = new Heartbeat(config.profileId(), totalLevel, combatLevel, rsn);
+        Heartbeat payload = new Heartbeat(config.profileId().name(), totalLevel, combatLevel, rsn);
         String body = gson.toJson(payload);
         Request req = new Request.Builder()
             .url(config.serverUrl() + "/api/profiles/heartbeat")
