@@ -12,6 +12,7 @@ import net.runelite.api.GameState;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -23,6 +24,7 @@ public class DemonicBingoPlugin extends Plugin {
     @Inject private Client client;
     @Inject private ClientThread clientThread;
     @Inject private DemonicBingoConfig config;
+    @Inject private ConfigManager configManager;
     @Inject private OverlayManager overlayManager;
     @Inject private DemonicBingoOverlay overlay;
     @Inject private ScreenFlashOverlay flashOverlay;
@@ -111,6 +113,59 @@ public class DemonicBingoPlugin extends Plugin {
                 executor.execute(() -> api.reportCompleted(taskIdFinal));
             }
         }
+    }
+
+    @Subscribe
+    public void onConfigChanged(ConfigChanged e) {
+        if (!"demonicBingo".equals(e.getGroup())) return;
+        if (!"registerProfile".equals(e.getKey())) return;
+        if (!"true".equals(e.getNewValue())) return;
+        // consume the click: reset the toggle and run the action
+        configManager.setConfiguration("demonicBingo", "registerProfile", false);
+        executor.execute(this::registerProfile);
+    }
+
+    private void registerProfile() {
+        clientThread.invoke(() -> {
+            try {
+                if (client.getGameState() != GameState.LOGGED_IN) {
+                    log.info("registerProfile: not logged in, skipping");
+                    return;
+                }
+                int total = client.getTotalLevel();
+                Integer combat = client.getLocalPlayer() != null ? client.getLocalPlayer().getCombatLevel() : null;
+                String rsn       = client.getLocalPlayer() != null ? client.getLocalPlayer().getName()        : null;
+                final Integer totalF  = total > 1 ? total - 1 : null;
+                final Integer combatF = combat;
+                final String  rsnF    = rsn;
+
+                // Snapshot currently-set varbits for tracked tasks.
+                BingoState s = latestState;
+                java.util.List<Integer> completedNow = new java.util.ArrayList<>();
+                if (s != null && s.tasks != null) {
+                    Integer[] cachedSlotValues = new Integer[TaskVarbits.TASK_VARPS.length];
+                    for (BingoState.Task t : s.tasks) {
+                        int slot = TaskVarbits.varpSlot(t.id);
+                        if (slot < 0 || slot >= TaskVarbits.TASK_VARPS.length) continue;
+                        if (cachedSlotValues[slot] == null) {
+                            cachedSlotValues[slot] = client.getVarpValue(TaskVarbits.TASK_VARPS[slot]);
+                        }
+                        int bit = TaskVarbits.bitIndex(t.id);
+                        if (((cachedSlotValues[slot] >>> bit) & 1) == 1) {
+                            completedNow.add(t.id);
+                        }
+                    }
+                }
+
+                executor.execute(() -> {
+                    api.reportHeartbeat(totalF, combatF, rsnF);
+                    for (int taskId : completedNow) api.reportCompleted(taskId);
+                    log.info("registerProfile: pushed heartbeat + {} completed tasks", completedNow.size());
+                });
+            } catch (Exception ex) {
+                log.warn("registerProfile failed", ex);
+            }
+        });
     }
 
     @Provides DemonicBingoConfig provideConfig(ConfigManager cm) {
